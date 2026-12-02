@@ -7,3 +7,4 @@ debug.log
 *.zip
 *.tmp
 .env*.local
+__pycache__/
