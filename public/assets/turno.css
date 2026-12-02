@@ -171,7 +171,7 @@ dialog::backdrop{background:#000c}
 
 #incoming{max-width:480px;margin:8px auto 0}
 .device-scene{position:relative;border:1px solid #728071;background:#101410}
-.device-scene img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.device-scene img{display:block;width:100%;height:auto}
 #deviceTarget{position:absolute;padding:0;min-width:44px;min-height:44px;background:transparent;border:0;cursor:pointer}
 #deviceTarget span{position:absolute;right:6%;top:14%;width:9px;height:9px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 8px 3px #e3b465;animation:device-signal 1.65s ease-in-out infinite}
 #deviceTarget:focus-visible{outline:2px solid #f3dfae;outline-offset:3px}

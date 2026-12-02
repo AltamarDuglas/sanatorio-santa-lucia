@@ -35,6 +35,10 @@ function clock(s){const t=Math.min(START+s.slot*STEP,START+7*60-1)%1440;return S
 const first=n=>n.split(" ")[0];
 function fill(text,s){return text.replace(/\{guardia\}/g,first(s.guard.name)).replace(/\{anterior\}/g,s.prev||"Vera").replace(/\{hora\}/g,clock(s));}
 
+function sceneArt(s,art){
+ return s.flags.etiqueta_reja&&["n1_wait","n1_wait-L","n1_quiet-L"].includes(art)?"n1_reja-L":art;
+}
+
 // Una carta "resuelta": textos y opciones ya evaluados para el estado actual.
 function view(s,id=s.card){
  const c=byId[id];if(!c)return null;
@@ -45,7 +49,7 @@ function view(s,id=s.card){
   if(s.items.includes("zapato"))art+="-zapato";
   if(s.items.includes("cuerda"))art+="-cuerda";
  }
- return {id:c.id,who:c.who,art,device:content.device,snd:c.snd,scare:!!c.scare,text:fill(content.text,s),L:side("L"),R:side("R")};
+ return {id:c.id,who:c.who,art:sceneArt(s,art),device:content.device,snd:c.snd,scare:!!c.scare,text:fill(content.text,s),L:side("L"),R:side("R")};
 }
 
 function eligible(s){
@@ -53,9 +57,13 @@ function eligible(s){
 
   &&(c.repeat||!s.seen.includes(c.id))&&(!c.if||c.if(s)));
 }
+function pendingBeat(c,s){
+ return c.n===s.night&&c.beat!==undefined&&!s.beats.includes(c.id);
+}
 function draw(s){
  if(s.queue.length){s.card=s.queue.shift();return;}
- const beat=cards.find(c=>c.n===s.night&&c.beat!==undefined&&c.beat<=s.slot&&!s.beats.includes(c.id));
+ // Older saves can resume after a newly scheduled round. Keep their current time.
+ const beat=cards.find(c=>pendingBeat(c,s)&&(s.night===1?c.beat===s.slot:c.beat<=s.slot));
  if(beat){s.card=beat.id;return;}
  const pool=eligible(s),total=pool.reduce((a,c)=>a+(c.w??1),0);
  let r=Math.random()*total;
@@ -98,15 +106,19 @@ function choose(s,side){
   art=c.art+"-L"+(s.items.includes("llave")?"-llave":"-forzar");
 
  }
- s.outcome=s.last?{art,title:o.l,sound:o.snd||(v.device?"relay":c.snd),scare:!!o.scare}:null;
+ s.outcome=s.last?{key:c.id+"."+side,art:sceneArt(s,art),title:o.l,sound:o.snd||(v.device?"relay":c.snd),scare:!!o.scare}:null;
  s.log.push({night:s.night,time:clock(s),who:c.who,pick:o.l,r:o.r||""});
  if(o.end)return finish(s,o.end);
  const broke=METERS.find(k=>s.m[k]<=0||s.m[k]>=100);
  if(broke)return finish(s,broke+(s.m[broke]<=0?"0":"100"));
  if(o.next)s.queue.unshift(o.next);
- if(!c.free)s.slot++;
- const pendingBeat=cards.some(x=>x.n===s.night&&x.beat!==undefined&&!s.beats.includes(x.id));
- if(s.slot>=SLOTS&&!s.queue.length&&!pendingBeat){if(s.night===nights.length)return finish(s,"amanecer");s.phase="dawn";s.card=null;return s;}
+ if(!c.free&&o.sameRound&&byId[o.next]?.free)s.sameRound=o.next;
+ else if(!c.free||s.sameRound===c.id){
+  s.slot++;
+  delete s.sameRound;
+ }
+ const remaining=s.night!==1&&cards.some(x=>pendingBeat(x,s));
+ if(s.slot>=SLOTS&&!s.queue.length&&!remaining){if(s.night===nights.length)return finish(s,"amanecer");s.phase="dawn";s.card=null;return s;}
  draw(s);
  // El auricular ya está en la mano cuando Inés contesta por la misma línea.
  if(c.id==="n1_8"&&side==="R"&&s.card==="n1_ines"&&view(s).device==="telefono")s.usedDevice="telefono";
@@ -130,6 +142,7 @@ function nextNight(s){
 function relevo(s){
  s=clone(s);if(s.phase!=="end"||C.endings[s.ending].final)return s;
  Object.assign(s,clone(s.snap));
+ delete s.sameRound;
  s.prev=s.guard.name;s.guard={n:s.guard.n+1,name:pickName(s.fallen.map(f=>f.name))};
  s.m={luz:50,nervios:50,puertas:50,empresa:50};s.slot=0;s.beats=[];s.queue=["relevo"];s.card=null;s.last=null;s.ending=null;s.phase="intro";
  return s;

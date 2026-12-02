@@ -7,6 +7,13 @@ const Interfono = (() => {
  let beam, mark, found, inscription, onFind;
  // Grabaciones reales (CC0). Si aún no cargaron, foley() usa el sonido sintetizado.
  const samples={escribir:"assets/lapiz-escribiendo.mp3"}, buffers={};
+ for(const k of ["telefono","estatica","squelch","vibrar","maullido","bufido","ronroneo","lluvia","trueno","golpe","golpes",
+  "reja","pasos","arrastre","ruedas","goteo","desague","papel","pagina","cinta","respiracion","exterior","cajon","ines","ines2","fluorescente",
+  "chispas","latido","campana","ascensor","cafetera","portazo","descolgar","colgar","organo","whoosh"])samples[k]="assets/sonidos/"+k+".mp3";
+ // Cada señal de las cartas usa una grabación; el sintetizador queda de respaldo.
+ const CUES={knock:["golpe",.95],wheel:["ruedas",.7],water:["goteo",.75,{dur:4}],paper:["papel",.75],phone:["descolgar",.9],
+  breath:["respiracion",.7,{dur:5}],tape:["cinta",.45,{dur:2.5}],drag:["arrastre",.8],relay:["estatica",.4,{dur:1.3}],metal:["golpe",.55,{rate:1.25}]};
+ let thunder=0;
  function init(context){
   if(ctx)return;
   ctx=context;master=ctx.createGain();master.gain.value=.72;
@@ -17,22 +24,48 @@ const Interfono = (() => {
   room=ctx.createConvolver();const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*.65),ctx.sampleRate);
   for(let ch=0;ch<2;ch++){const a=ir.getChannelData(ch);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,4)*.26;}
   room.buffer=ir;const wet=ctx.createGain();wet.gain.value=.22;room.connect(wet).connect(master);
-  for(const [k,url] of Object.entries(samples))fetch(new URL(url,document.baseURI)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buf=>{buffers[k]=buf}).catch(()=>{});
+  for(const [k,url] of Object.entries(samples))fetch(new URL(url,document.baseURI)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buf=>{
+   buffers[k]=buf;
+   if(k==="lluvia"&&rain&&!rain.real){stopRain();startRain();}
+  }).catch(()=>{});
  }
- function sample(type,vol,pan){
-  const buf=buffers[type];if(!buf)return false;
-  const src=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
-  src.buffer=buf;g.gain.value=vol;if(p.pan)p.pan.value=pan;
-  src.connect(g).connect(p);p.connect(master);p.connect(room);
-  src.onended=()=>{src.disconnect();g.disconnect();p.disconnect();};src.start();return true;
+ // Reproduce una grabación. Devuelve la fuente para poder cortarla, o null si aún no cargó.
+ function sample(type,vol,pan,{rate=1,dur,at=0,wet=true}={}){
+  const buf=buffers[type];if(!buf||!ctx)return null;
+  const t=ctx.currentTime+at,src=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+  src.buffer=buf;src.playbackRate.value=rate;g.gain.value=vol;if(p.pan)p.pan.value=Math.max(-1,Math.min(1,pan));
+  src.connect(g).connect(p);p.connect(master);if(wet)p.connect(room);
+  src.onended=()=>{src.disconnect();g.disconnect();p.disconnect();};
+  if(dur&&dur<buf.duration/rate){
+   g.gain.setValueAtTime(vol,t+Math.max(0,dur-.12));g.gain.linearRampToValueAtTime(.0001,t+dur);
+   src.start(t);src.stop(t+dur+.02);
+  }else src.start(t);
+  return src;
+ }
+ function play(type,vol=.8,pan=0,opts){return enabled&&ctx?.state==="running"?sample(type,vol,pan,opts):null;}
+ function startRain(){
+  if(buffers.lluvia){
+   const src=ctx.createBufferSource(),g=ctx.createGain();
+   src.buffer=buffers.lluvia;src.loop=true;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.3,ctx.currentTime+2);
+   src.connect(g).connect(master);src.start();rain=src;rain.real=true;
+  }else{
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
+   src.buffer=noise;src.loop=true;filter.type="lowpass";filter.frequency.value=1250;g.gain.value=.032;
+   src.connect(filter).connect(g).connect(master);src.start();rain=src;
+  }
+ }
+ function stopRain(){if(rain){rain.stop();rain=null;}}
+ // Truenos lejanos cada minuto y pico, a un lado u otro.
+ function rumble(){
+  clearTimeout(thunder);if(!enabled)return;
+  thunder=setTimeout(()=>{play("trueno",.32+Math.random()*.25,Math.random()*1.4-.7,{rate:.85+Math.random()*.2,wet:false});rumble();},45000+Math.random()*65000);
  }
  function enable(on,context){
   if(on)init(context);enabled=on;if(!ctx)return;
   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(on?.72:0,ctx.currentTime,.025);
-  if(on&&!rain){const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-   src.buffer=noise;src.loop=true;filter.type="lowpass";filter.frequency.value=1250;g.gain.value=.032;
-   src.connect(filter).connect(g).connect(master);src.start();rain=src;
-  }else if(!on&&rain){rain.stop();rain=null;}
+  if(on&&!rain)startRain();
+  else if(!on)stopRain();
+  if(on)rumble();else clearTimeout(thunder);
  }
  function voice(src,filter,vol,duration,pan){
   const t=ctx.currentTime,g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
@@ -66,7 +99,16 @@ const Interfono = (() => {
   }
  }
  function foley(type,pan=-.68){
-  if(!enabled||ctx.state!=="running")return;
+  // "air" era una brisa sintética: la lluvia de fondo ya hace ese papel.
+  if(!enabled||ctx.state!=="running"||type==="air")return;
+  if(type!=="escribir"&&buffers[type]){sample(type,.8,pan*.5);return;}
+  const cue=CUES[type];
+  if(cue&&buffers[cue[0]]){
+   const opts={...cue[2]};if(type==="knock")opts.rate=.94+Math.random()*.12;
+   sample(cue[0],cue[1],pan*.6,opts);
+   if(type==="relay")sample("squelch",.5,pan*.6);
+   return;
+  }
   switch(type){
    case "knock":tone(213,75,.29,.19,pan);tone(697,621,.073,.14,pan);hiss(1200,1,.23,.075,pan);break;
    case "wheel":hiss(570,.9,.15,.75,pan);tone(930,760,.035,.52,pan,"triangle");break;
@@ -166,5 +208,5 @@ const Interfono = (() => {
   el.onkeydown=e=>{const v={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];if(v){e.preventDefault();move(beam.x+v[0],beam.y+v[1]);}};
   reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;sourceTime=performance.now();travel=0;paint.position=.1;animation=requestAnimationFrame(paint);
  }
- return {enable,foley,choice,mount,listen,stop,touch,answer,distant,stopEcho};
+ return {enable,foley,play,has:k=>!!buffers[k],choice,mount,listen,stop,touch,answer,distant,stopEcho};
 })();

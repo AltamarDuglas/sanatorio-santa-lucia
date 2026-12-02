@@ -5,7 +5,7 @@
 
 const nights = [
  {n:1,name:"La reja",place:"Recepción",art:"intro-1",
-  intro:"Tu primer turno empieza a las once de la noche. El Santa Lucía está cerrado desde la inundación de 1986. Desde tu silla ves el patio y, al fondo, la reja de la calle. A la derecha de la ventana está la puerta para salir. Dejas tu celular junto al registro. El teléfono rojo del escritorio solo sirve para llamadas internas.",
+  intro:"Son las once de la noche. El Santa Lucía está cerrado desde la inundación de 1986. Tu puesto queda frente al patio: la reja está al fondo y la puerta para salir, a la derecha de la ventana. Sobre el escritorio tienes la radio, el registro de rondas y un teléfono rojo con una extensión interna.",
   dawn:"Amanece. La lluvia no para, pero se vuelve gris en lugar de negra. Ortega deja un mensaje. «Ya llegó el relevo. Esta noche te toca vigilar el pabellón de camas»."},
  {n:2,name:"Treinta camas",place:"Pabellón de camas",art:"intro-2",
   intro:"El pabellón tiene treinta camas de hierro y olor a lejía vieja. Esta noche tu puesto está al fondo, junto a la cama 04. Frente al control están las taquillas del personal; por el cristal se ve la pizarra de turnos.",
@@ -17,7 +17,7 @@ const nights = [
   intro:"Ortega quiere el archivo vacío antes del lunes. Sigues el pasillo de las taquillas hasta las cajas de 1986. Una puerta lateral lleva a la antigua capilla. Desde el archivo ves el órgano, el confesionario y un hilo de cera bajo los bancos. Una tecla suena antes de que entres.",
   dawn:"Sale el sol, o algo parecido. Mañana es la última noche de prueba. Ortega dice que traerá «el libro»."},
  {n:5,name:"El Sector B",place:"Sótano inundado",art:"intro-5",
-  intro:"Última noche. Ortega espera en el puesto con un libro de tapas rojas. El agua del sótano ha subido tres peldaños. Desde el puesto bajas hasta el rellano de calderas. La escalera sigue bajo el agua hasta la puerta del Sector B. Al otro lado está la última fila de camas.",
+  intro:"Última noche. Ortega dejó un libro de tapas rojas en el puesto. El agua del sótano ha subido tres peldaños. Desde el puesto bajas hasta el rellano de calderas. La escalera sigue bajo el agua hasta la puerta del Sector B. Al otro lado está la última fila de camas.",
   dawn:""}
 ];
 
@@ -31,9 +31,9 @@ const endings = {
  puertas100:{title:"Bajo llave",art:"end-puertas100",text:"Sellaste cada puerta, cada ventana, cada rejilla. Ya no podía entrar nada. Tampoco salir. Lo malo es que el agua ya estaba dentro, y empezó a subir."},
  empresa0:{title:"Despido procedente",art:"end-empresa0",text:"Ortega te despidió por radio: «Deja el uniforme en la silla al salir». Al día siguiente, el nuevo guardia encontró tu uniforme doblado en la silla tres. Dentro seguías tú."},
  empresa100:{title:"Contrato indefinido",art:"end-empresa100",text:"Ortega quedó tan contento que te hizo fijo antes de tiempo. Firmaste. Era indefinido de verdad: sigues en el puesto, vigilando las cámaras, mucho después de que se pudra la silla."},
- fijo:{title:"El libro rojo",art:"end-fijo",final:true,text:"Firmas en la página 31. Ortega sonríe y cierra el libro. Amanece, pero por la ventana el sol no se mueve. Te sientas en la silla del fondo y doblas tu uniforme con cuidado. La empresa siempre tiene a alguien dentro. Ahora eres tú."},
- amanecer:{title:"Turno cumplido",art:"end-amanecer",final:true,text:"No firmas. Sales por la verja a las 06:00 sin mirar atrás. Ortega ya habla por teléfono con el siguiente candidato. Esa tarde, en tu casa, el grifo gotea toda la noche: tres gotas rápidas y una lenta. Sabes perfectamente quién pregunta por qué no la sacaste."},
- a_medias:{title:"La verdad, sola",art:"end-a_medias",final:true,text:"Escribes en la página 31 lo que pasó en 1986. Ortega se pone pálido. El libro empieza a gotear, pero nadie sube del sótano: la niña no te conoce lo suficiente para fiarse. Sales a la calle. Abajo, alguien sigue esperando a que vuelvan por ella."},
+ fijo:{title:"El libro rojo",art:"end-fijo",final:true,text:"Firmas en la página 31. La radio hace clic. «Recibido», dice Ortega. Amanece, pero por la ventana el sol no se mueve. Te sientas en la silla del fondo y doblas tu uniforme con cuidado. La empresa siempre tiene a alguien dentro. Ahora eres tú."},
+ amanecer:{title:"Turno cumplido",art:"end-amanecer",final:true,text:"No firmas. Sales por la verja a las 06:00 sin mirar atrás. Ortega ya habla por teléfono con el siguiente candidato. Esa tarde, en tu casa, la llave del lavabo gotea toda la noche: tres gotas rápidas y una lenta. Sabes muy bien quién pregunta por qué no la sacaste."},
+ a_medias:{title:"La verdad, sola",art:"end-a_medias",final:true,text:"Escribes en la página 31 lo que pasó en 1986. Ortega lee la página en voz alta por radio y se queda callado. El libro empieza a gotear, pero nadie sube del sótano: la niña no te conoce lo suficiente para fiarse. Sales a la calle. Abajo, alguien sigue esperando a que vuelvan por ella."},
  verdad:{title:"Inés Ruiz, cama 04",art:"end-verdad",final:true,text:"En la página 31 escribes: «Inés Ruiz, cama 04. No evacuada». La tinta no se corre. El agua del sótano baja de golpe, como un suspiro. Inés sube la escalera de tu mano, dejando huellas mojadas en cada peldaño, y cruza la verja con el sol. Las tres sillas del puesto quedan vacías. Por primera vez desde 1986, en el Santa Lucía no queda nadie de guardia."}
 };
 
@@ -73,7 +73,7 @@ card("g_portazos",{n:0,who:"Ala este",art:"g_portazos",snd:"knock",
  R:{l:"Gritar: «¿Hola?»",fx:{puertas:-14,nervios:-14},r:"Los portazos se detienen en seco, como si alguien se hubiera avergonzado."}}),
 
 card("g_sueldo",{device:"radio",n:0,who:"Ortega · radio",art:"g_sueldo",snd:"relay",
- text:"«Te informo de que este mes la nómina se paga en especie. ¿Prefieres vales de comedor o una placa conmemorativa del Santa Lucía?»",
+ text:"«Te informo de que este mes el sueldo se paga en especie. ¿Prefieres vales de comedor o una placa conmemorativa del Santa Lucía?»",
  L:{l:"Los vales",fx:{empresa:6,nervios:-8},r:"«Buena elección. Caducan en 1987, pero buena elección.»"},
  R:{l:"Protestar",fx:{empresa:-14,nervios:-10},r:"«Tu queja queda registrada. Bueno, registrada no. Oída.»"}}),
 
@@ -94,12 +94,12 @@ card("g_farola",{n:0,who:"Patio",art:"g_farola",snd:"air",
 
 card("g_canica",{n:0,who:"Escalera",art:"g_canica",snd:"knock",
  text:"Una canica baja rebotando por la escalera, cruza el puesto y se para contra tu bota.",
- L:{l:"Devolverla rodando",fx:{nervios:-2},inc:{ines:1},r:"A los pocos segundos vuelve a bajar. Os pasáis un rato así. Es casi agradable, y eso es lo peor."},
+ L:{l:"Devolverla rodando",fx:{nervios:-2},inc:{ines:1},r:"A los pocos segundos vuelve a bajar. Así se quedan un rato. Es casi agradable, y eso es lo peor."},
  R:{l:"Guardártela",fx:{nervios:4,luz:4},r:"Arriba, alguien empieza a llorar muy bajito porque le falta una."}}),
 
 card("g_sueno",{n:0,who:"Tus párpados",art:"g_sueno",snd:"breath",
  text:"Son las tantas. Te pesan los párpados como si los empujara alguien con los pulgares.",
- L:{l:"Echar una cabezada",fx:{nervios:-28,puertas:-10},r:"Sueñas que alguien te tapa con una sábana mojada y te dice «ya está, ya pasó»."},
+ L:{l:"Echarte una siesta",fx:{nervios:-28,puertas:-10},r:"Sueñas que alguien te tapa con una sábana mojada y te dice «ya está, ya pasó»."},
  R:{l:"Café y más café",fx:{nervios:10,luz:-4},r:"Te tiembla el pulso. En el temblor de la taza ves una cara que no es la tuya."}}),
 
 card("g_fichar",{n:0,who:"Reloj de asistencia",art:"g_fichar",snd:"paper",
@@ -114,11 +114,11 @@ card("g_walkie",{device:"radio",n:0,who:"Walkie",art:"g_walkie",snd:"tape",
 
 card("g_voz",{n:0,who:"Escalera",art:"g_voz",snd:"breath",scare:true,
  text:"Desde la escalera alguien te llama con tu propia voz: «{guardia}, baja un momento, que es importante.»",
- L:{l:"Bajar",fx:{nervios:16,puertas:-10},r:"Abajo no hay nadie. Arriba, en tu puesto, alguien coge la radio con tu voz: «Todo en orden, jefe.»"},
- R:{l:"«Sube tú»",fx:{nervios:12},r:"Silencio. Luego, pegado a tu oreja: «Vale.»"}}),
+ L:{l:"Bajar",fx:{nervios:16,puertas:-10},r:"Abajo no hay nadie. Arriba, en tu puesto, alguien agarra la radio con tu voz: «Todo en orden, jefe.»"},
+ R:{l:"«Sube tú»",fx:{nervios:12},r:"Silencio. Luego, pegado a tu oreja: «Bueno.»"}}),
 
 card("g_inspectora",{n:0,who:"Inspectora",art:"g_inspectora",snd:"paper",
- text:"A las tantas llega una inspectora de la aseguradora. Peinado de 1986, carpeta empapada. «¿Hubo víctimas en la riada?»",
+ text:"En plena madrugada llega una inspectora de la aseguradora. Peinado de 1986, carpeta empapada. «¿Hubo víctimas en la inundación?»",
  L:{l:"«No lo sé»",fx:{empresa:-12,nervios:-8},inc:{ines:1},r:"Te mira mucho rato. «Primera vez que alguien no dice que ninguna.» Se va dejando charcos."},
  R:{l:"«Ninguna»",fx:{empresa:14,nervios:4},r:"Apunta «ninguna». La tinta se escurre por la hoja como si llorara."}}),
 
@@ -134,13 +134,13 @@ card("g_gato_bufa",{n:0,who:"Lázaro",art:"g_gato_bufa",snd:"breath",if:s=>s.fla
 
 card("g_gato_monitor",{n:0,who:"Cámara 2",art:"g_gato_monitor",snd:"air",if:s=>!s.flags.gato,
  text:"En la cámara 2 ves a un gato negro que duerme sobre la cama 04. De vez en cuando se gira y ronronea a la almohada, como si alguien lo acariciara.",
- L:{l:"Ir a por él",fx:{nervios:2,puertas:-6},set:{gato:true},r:"Te sigue sin protestar. Su chapa dice LÁZARO · STA. LUCÍA · 1984. Será otro gato con el mismo nombre. Será."},
+ L:{l:"Ir por él",fx:{nervios:2,puertas:-6},set:{gato:true},r:"Te sigue sin protestar. Su chapa dice LÁZARO · STA. LUCÍA · 1984. Será otro gato con el mismo nombre. Será."},
  R:{l:"Dejarlo dormir",fx:{nervios:-10},r:"Cuando vuelves a mirar, el gato ya se fue. En la almohada hay pelos negros y la marca de una cabeza pequeña."}}),
 
 card("g_espejo",{n:0,who:"Baño del personal",art:"g_espejo",snd:"water",scare:true,
  text:"En el espejo del baño tu reflejo lleva otro uniforme: el de celador. Sonríe con la boca llena de agua.",
  L:{l:"Romper el espejo",fx:{nervios:-10,puertas:-6},r:"Cada trozo en el suelo refleja una cama distinta."},
- R:{l:"Devolverle la sonrisa",fx:{nervios:14},r:"Sonreís a la vez. Luego él lo deja de hacer un segundo después que tú. Luego un segundo antes."}}),
+ R:{l:"Devolverle la sonrisa",fx:{nervios:14},r:"Sonríen a la vez. Luego él lo deja de hacer un segundo después que tú. Luego un segundo antes."}}),
 
 card("g_nada",{n:0,repeat:true,w:.3,who:"Puesto de guardia",art:"g_nada",snd:"air",
  text:"Tienes un momento tranquilo en recepción. Se oye la lluvia contra la ventana y el zumbido del monitor.",
@@ -149,45 +149,66 @@ card("g_nada",{n:0,repeat:true,w:.3,who:"Puesto de guardia",art:"g_nada",snd:"ai
 
 // ── Noche 1 · La verja ──────────────────────────────────
 card("n1_0",{device:"radio",n:1,beat:0,who:"Ortega · radio",art:"n1_0",snd:"relay",
- text:"La radio del escritorio hace clic. «{guardia}, soy Ortega. Firma el registro en cada ronda. Si suena el teléfono rojo, déjalo sonar. Y mantén cerrada la puerta del sótano».",
- L:{l:"Preguntar por el teléfono",fx:{nervios:6,empresa:-6},r:"«Es una línea interna. Antes conectaba con el sótano». Oyes el clic de la radio. Te quedas mirando el teléfono."},
- R:{l:"Confirmar las instrucciones",fx:{empresa:10},snd:"escribir",r:"«Bien. A las seis paso por el registro». Sueltas el botón de la radio y anotas la hora."}}),
+ text:"«{guardia}, soy Ortega. Apunta la hora en cada ronda. La vereda se inunda rápido, así que no abras la reja. Si timbra el rojo, déjalo sonar: esa línea lleva años dada de baja».",
+ L:{l:"Preguntar por la línea",fx:{nervios:2},r:"«Es una línea interna. Antes conectaba con el sótano». Esperas a que te diga por qué sigue enchufada. En la radio solo queda el ruido de fondo, hasta que Ortega suelta el botón."},
+ R:{l:"Anotar las instrucciones",fx:{empresa:5},snd:"escribir",r:"Dejas la primera línea fechada a las 23:00. El relevo leerá el registro a las seis."}}),
 
 card("n1_4",{n:1,beat:4,who:"La reja",art:"n1_4",snd:"knock",
- text:"Algo golpea la reja bajo la lluvia. Desde la silla no ves nada, así que te acercas a la ventana: al otro lado del patio, algo blanco asoma entre los barrotes. Dudas si quedarte adentro o salir a ver.",
- L:{l:"Salir a ver",fx:{nervios:2},next:"n1_reja"},
- R:{l:"Quedarte adentro",fx:{puertas:14,nervios:6},r:"Te quedas junto a la ventana. Los golpes siguen un rato y se detienen. Cuando vuelves a mirar, la cosa blanca es una hoja y está dentro del patio, pegada al suelo mojado. Al otro lado de la reja, un hombre de impermeable te mira con la mano vacía."}}),
+ text:"Suena la reja. Tres golpes seguidos. Después, cuando ya has dejado el bolígrafo, uno más. Desde la silla, el reflejo de la lámpara te tapa la mitad del patio. Te acercas al vidrio y alcanzas a ver una punta de papel blanco entre los barrotes. Se dobla cada vez que el viento empuja la reja.",
+ L:{l:"Cruzar el patio",fx:{nervios:2},next:"n1_reja",sameRound:true},
+ R:{l:"Observar desde la ventana",fx:{puertas:4},r:"La hoja se desprende y cae del lado de la calle. Al otro lado de la reja no se mueve nada."}}),
 
-card("n1_reja",{n:1,chain:true,free:true,who:"Hombre en la reja",art:"n1_reja",snd:"water",
- text:"Cruzas el patio bajo el agua y llegas a la reja. En la acera, un hombre de impermeable recoge una hoja mojada del suelo y te mira. «¿Sabe dónde está la cama cuatro?»",
- L:{l:"Abrirle la reja",fx:{puertas:-18,nervios:2},set:{celador:true},r:"Abres. El hombre pasa a tu lado con la hoja pegada al pecho, sin esperar respuesta. Cierras la reja y vuelves corriendo. Cuando llegas a recepción, la puerta del pasillo se está cerrando."},
- R:{l:"Dejarla cerrada",fx:{puertas:12,nervios:8},r:"Le dices que el sanatorio está cerrado. Él asiente, dobla la hoja y se la guarda. Vuelves a recepción sin darle la espalda. Desde la ventana, la acera ya está vacía, pero la hoja está dentro del patio, pegada al suelo."}}),
+card("n1_reja",{n:1,chain:true,free:true,who:"La reja",art:"n1_reja",snd:"water",
+ text:"El papel se suelta antes de que llegues y queda del lado de la calle. Te agachas junto al pilar para aprovechar la luz del farol. La tinta se ha corrido casi hasta el borde. En una esquina todavía se lee «Cama 04».",
+ L:{l:"Recogerlo entre los barrotes",fx:{nervios:3},set:{etiqueta_reja:true},r:"Lo dejas secando sobre el alféizar interior de recepción. Parece una etiqueta de inventario."},
+ R:{l:"Comprobar el pestillo",fx:{puertas:4},r:"El viento mueve el metal, pero el seguro aguanta. Dejas el papel donde cayó y vuelves a recepción."}}),
 
 card("n1_8",{device:"telefono",n:1,beat:8,who:"Teléfono rojo",art:"n1_8",snd:"phone",
- text:"Desde el escritorio llega un timbre. Es el teléfono rojo. En la pantalla dice «SÓTANO». Recuerdas la instrucción de Ortega.",
- L:{l:"Dejarlo sonar",fx:{nervios:10,empresa:6},r:"Te quedas con la mano sobre el escritorio. El timbre se corta. Por un momento, la lucecita de la línea sigue encendida."},
- R:{l:"Contestar",fx:{empresa:-8},next:"n1_ines"}}),
+ text:"Suena el teléfono rojo. Tres timbres cortos y uno largo, como los golpes de la reja. La luz de la extensión se queda encendida.",
+ L:{l:"Dejarlo sonar",fx:{nervios:5,empresa:3},r:"El timbre se corta. Anotas la hora y el patrón de la llamada. La luz de la línea se apaga unos segundos después."},
+ R:{l:"Contestar",fx:{empresa:-5},next:"n1_ines",sameRound:true}}),
 
 card("n1_ines",{device:"telefono",n:1,chain:true,free:true,who:"Teléfono rojo",art:"n1_ines",snd:"tape",
- text:"Del otro lado habla una niña. «¿Tú cuidas la entrada? Perdí un zapato rojo. ¿Lo viste por ahí?»",
- L:s=>({l:s.items.includes("zapato")?"Decirle que guardaste el zapato":"Preguntarle su nombre",fx:{nervios:4},inc:{ines:1},set:{ines_hablo:true},
-  r:s.items.includes("zapato")?"«¿Lo tienes tú? Gracias. Soy Inés, la de la cama cuatro». Se oye un clic y la línea queda en silencio.":"«Me llamo Inés. Mi cama es la cuatro». Quieres preguntarle en qué piso está. La llamada se corta."}),
- R:{l:"Colgar",fx:{nervios:8},r:"Dejas el auricular en su base. Está húmedo. La luz de la línea sigue encendida."}}),
+ text:"Al principio solo oyes un ruido bajo y parejo, como el de una llave abierta en otro cuarto. Después habla una niña. «¿Recepción? Soy Inés. La de la cama cuatro. Me dijeron que preguntara aquí por mi zapato». Espera, como si ya hubiera hecho la misma llamada antes.",
+ L:s=>({l:s.items.includes("zapato")?"Decirle que lo guardaste":"Preguntarle en qué piso está",fx:{nervios:4},inc:{ines:1},set:{ines_hablo:true},
+  r:s.items.includes("zapato")?"«¿Lo tienes tú? Gracias. Siempre me lo dejan al lado de la cama». Le preguntas quién se lo deja. Oyes cómo toma aire. Después queda solo el zumbido de la línea.":"«Donde dejaron las camas». Le preguntas si hay un número en la puerta, algo que puedas buscar en el plano. La niña tarda en contestar. Cuando vuelves a decir su nombre ya no se oye el agua."}),
+ R:{l:"Colgar",fx:{nervios:4},r:"Dejas el auricular en su base. El reloj sigue corriendo. Durante el resto de la ronda, el teléfono no vuelve a sonar."}}),
 
-card("n1_11",{n:1,beat:11,who:"Puerta principal",art:"n1_11",snd:"air",
- text:"Antes de entregar el turno, revisas la ventana de recepción. Hay dos marcas de manos en el vidrio. Pasas un dedo por el borde de una. El vaho se borra de tu lado.",
- L:{l:"Limpiar el vidrio",fx:{nervios:-14},r:"Pasas el trapo. El vidrio se empaña otra vez. Entre las dos marcas aparece una tercera, pequeña como la palma de un niño."},
- R:{l:"Enviarle una foto a Ortega",fx:{empresa:10,nervios:2},r:"Ortega responde casi de inmediato. «Debe ser humedad. Deja la foto en el registro». Guardas el celular."}}),
+card("n1_11",{n:1,beat:11,who:"Ventana de recepción",art:"n1_11",snd:"air",
+ text:"Clarea sobre el patio. Por primera vez distingues la acera sin ayuda del farol. La reja sigue cerrada. Junto a la puerta de recepción, una fila de hojas pegadas a la piedra marca hasta dónde llegó el agua.",
+ L:{l:"Revisar el patio una última vez",fx:{nervios:-4},r:"Desde la puerta ves el agua correr hacia el sumidero. Cierras y dejas las llaves junto al registro."},
+ R:{l:"Dejar constancia para el relevo",fx:{empresa:4},r:"Apuntas la altura que alcanzó el agua. Dejas el registro abierto por la página de esta noche."}}),
 
-card("n1_zapato",{n:1,w:3,who:"Entrada",art:"n1_zapato",snd:"water",
- text:"En el tapete de la entrada encuentras un zapato rojo de niña. Está empapado. Levantas la lengüeta. Alguien escribió «Inés · cama 04».",
- L:{l:"Guardarlo",fx:{nervios:4},add:["zapato"],inc:{ines:1},r:"Envuelves el zapato en un trapo y lo guardas en el cajón. Al cerrarlo, oyes un chapoteo. Lo abres otra vez. El zapato está flotando."},
- R:{l:"Tirarlo a la basura",fx:{nervios:-2,puertas:4},r:"Lo tiras en el bote del patio. Al volver a recepción, encuentras el mismo zapato en el tapete. La punta ahora toca la puerta."}}),
 
-card("n1_gato",{n:1,w:2,who:"Gato negro",art:"n1_gato",snd:"air",if:s=>!s.flags.gato,
- text:"Un gato negro pasa entre los barrotes. Te sigue hasta recepción, salta a la silla y se pone cómodo. La placa del collar dice «Lázaro · Santa Lucía · 1984».",
- L:{l:"Dejarlo salir",fx:{nervios:1},r:"Le abres la puerta. El gato cruza el patio y se pierde entre los barrotes."},
- R:{l:"Darle un poco de comida",fx:{nervios:-14,empresa:-4},set:{gato:true},r:"Come de tu mano. De pronto levanta las orejas y bufa mirando por encima de tu hombro. Te das vuelta. La puerta está cerrada."}}),
+card("n1_patrol",{n:1,beat:1,who:"Puesto de guardia",art:"n1_patrol",snd:"air",
+ text:"En la primera ronda, el monitor tarda en arrancar. Una raya blanca sube dos veces por la pantalla y desaparece. Reconoces el patio por el charco que recoge el reflejo del farol. La cámara lo ve desde un poco más arriba que tú.",
+ L:{l:"Ajustar el brillo",fx:{luz:-3},r:"Bajas el brillo hasta que el farol deja de ser una mancha blanca. Ahora alcanzas a ver la barra del pestillo metida en su guía. Apuntas que la cámara funciona."},
+ R:{l:"Comparar con la vista de la ventana",fx:{nervios:-2},r:"Te acercas al vidrio. A simple vista se ve el agua correr por las juntas de las baldosas. En el monitor solo se distingue cuando pasa bajo el farol. Para comprobar la reja, basta."}}),
+
+card("n1_clip",{n:1,beat:3,who:"Ventana al patio",art:"n1_clip",snd:"air",
+ text:"La lluvia arrecia contra el vidrio. Hay un ruido que al principio confundes con las gotas de la bajante. Te quedas junto a la ventana hasta la siguiente ráfaga. Es la barra del pestillo: tiene juego y golpea contra la guía.",
+ L:{l:"Fijarte en el pestillo",fx:{puertas:2},r:"La barra vibra, pero sigue metida en la guía."},
+ R:{l:"Bajar un poco el volumen de la radio",fx:{nervios:-2},r:"Desde el escritorio distingues el ruido del metal entre la lluvia."}}),
+
+card("n1_wait",{n:1,beat:7,who:"Puesto de guardia",art:"n1_wait",snd:"air",
+ text:"La lluvia afloja. Cuando despegas la taza del escritorio queda un círculo húmedo encima de la hoja de rondas. Mueves el registro hacia la lámpara. Desde la silla alcanzas a ver el hilo de agua que todavía corre hacia la rejilla.",
+ L:{l:"Tomarte el café",fx:{nervios:-3},r:"El vaso te calienta las manos. Pasan diez minutos antes de que vuelvas a mirar el reloj."},
+ R:{l:"Completar la ronda en papel",fx:{empresa:3},r:"Anotas que el agua ya baja. Dejas la siguiente línea en blanco."}}),
+
+card("n1_quiet",{n:1,beat:9,who:"Recepción",art:"n1_quiet",snd:"air",
+ text:"Ya pasaron las cuatro. La lluvia apenas se oye desde el escritorio. En el monitor se distingue mejor la calle porque el farol ya no tiene tanta agua delante. Dejas correr unos minutos sin cambiar de cámara. La reja no se mueve.",
+ L:{l:"Quedarte junto al registro",fx:{nervios:-2},r:"Escuchas el reloj de pared hasta la siguiente ronda."},
+ R:{l:"Revisar el pestillo de la puerta",fx:{puertas:2},r:"Está firme. Vuelves a tu silla y recoges el bolígrafo."}}),
+
+card("n1_zapato",{n:1,beat:6,who:"Umbral del patio",art:"n1_zapato",snd:"water",
+ text:"El agua retrocede del umbral. Contra el tapete quedó un zapato rojo de niña. Dentro, en la lengüeta, alguien escribió «Inés · 04».",
+ L:{l:"Guardarlo para el relevo",fx:{nervios:2},add:["zapato"],inc:{ines:1},r:"Lo envuelves en un trapo seco y lo guardas en el cajón del escritorio."},
+ R:{l:"Dejarlo secar en el umbral",fx:{},r:"Lo apartas del paso y lo dejas sobre la baldosa seca."}}),
+
+card("n1_gato",{n:1,beat:2,who:"Lázaro",art:"n1_gato",snd:"air",
+ text:"Un gato negro se sacude bajo la visera, al otro lado de la puerta. Tiene las patas mojadas y una chapa de latón que dice «Lázaro». Hay un plato esmaltado en el alféizar.",
+ L:{l:"Dejarle sitio bajo la visera",fx:{nervios:-2},r:"El gato se acurruca junto al plato. Lo pierdes de vista cuando vuelves al escritorio."},
+ R:{l:"Dejarle comida",fx:{nervios:-5},set:{gato:true},r:"Come despacio. Al acercarse al cristal ves en la chapa, debajo del nombre, «Santa Lucía · 1984»."}}),
 
 card("n1_mateo",{n:1,w:2,who:"Mateo",art:"n1_mateo",snd:"knock",
  text:"Un muchacho toca la reja. Trae un celular y un aro de luz. «Soy Mateo. Grabo videos de lugares abandonados. ¿Me dejas grabar el patio? Solo diez minutos».",
@@ -199,15 +220,15 @@ card("n1_mateo2",{device:"celular",n:0,who:"Celular de Mateo",art:"n1_mateo2",sn
  L:{l:"Voltear",fx:{nervios:16},scare:true,set:{mateo2:true},r:"Miras. Solo está tu silla. Al volver a la pantalla, hay otro mensaje: «Ahora mira al frente»."},
  R:{l:"Cerrar la transmisión",fx:{nervios:-8,empresa:5},set:{mateo2:true},r:"Justo antes de que se apague la pantalla, ves a Mateo acostado. En la cabecera se alcanza a leer «04»."}}),
 
-card("n1_desague",{n:1,who:"Patio",art:"n1_desague",snd:"water",
- text:"Por debajo de la puerta entra un hilo de agua. Desde la ventana ves la coladera del patio tapada. La lluvia ya alcanzó el primer escalón.",
- L:{l:"Destapar el desagüe",fx:{puertas:-8,nervios:8},r:"Sales y levantas la rejilla. Lo que parecía un trapo es un mechón de pelo. Tiras. Todavía queda más bajo la rejilla."},
- R:{l:"Poner sacos en la puerta",fx:{puertas:12,luz:-5},r:"Acomodas los sacos por fuera. El agua queda del otro lado. Antes de entrar, revisas que la puerta cierre bien."}}),
+card("n1_desague",{n:1,beat:5,who:"Desagüe del patio",art:"n1_desague",snd:"water",
+ text:"La lluvia arrastró hojas hasta la rejilla. El agua se acumula frente a la puerta de recepción y ya toca el borde del tapete.",
+ L:{l:"Retirar las hojas de la rejilla",fx:{nervios:1},r:"Abres la puerta lo justo para llegar. Al sacar el primer puñado, el agua apenas se mueve. Debajo hay una segunda capa, prensada contra el hierro. Cuando la despegas, ves bajar el agua por las juntas del primer escalón."},
+ R:{l:"Apartar las hojas con la escoba",fx:{luz:-2},r:"Empujas las hojas sin salir del umbral. Al principio solo consigues deshacerlas. Luego se despeja una ranura de la rejilla y el agua empieza a correr hacia ella. Dejas la escoba atravesada para que el montón no vuelva a taparla."}}),
 
-card("n1_registro",{n:1,who:"Libro de rondas",art:"n1_registro",snd:"paper",
- text:"Abres el registro para firmar la ronda. En la hoja de hoy hay una línea que dice «04:15». Ya tiene tu firma. Reconoces hasta el punto que dejaste torcido.",
- L:{l:"Firmar en la misma línea",fx:{empresa:14,nervios:6},r:"Repasas la firma con la punta del bolígrafo. Tu mano sigue cada curva como si ya la hubiera hecho."},
- R:{l:"Cerrar el registro",fx:{empresa:-14,nervios:-8},r:"Dejas el bolígrafo sobre la mesa. Adentro del libro cerrado, algo raspa el papel."}}),
+card("n1_registro",{n:1,beat:10,who:"Libro de rondas",art:"n1_registro",snd:"paper",
+ text:s=>s.flags.ines_hablo?"Es hora de cerrar el registro. Te queda una línea para apuntar lo que pasó con el teléfono. Todavía recuerdas el nombre que te dieron: Inés.":"Es hora de cerrar el registro. La hoja pide la hora, el lugar y lo que conviene revisar durante la siguiente ronda.",
+ L:s=>({l:s.flags.ines_hablo?"Anotar el nombre de Inés":"Anotar la hora de la llamada",fx:{nervios:-2},r:s.flags.ines_hablo?"Escribes «Inés · cama 04». La tinta tarda en secarse.":"Anotas la hora y de qué extensión vino el timbre."}),
+ R:{l:"Entregar solo el parte de ronda",fx:{empresa:4},r:"Firmas el parte y cierras el registro de incidencias. Sueltas el bolígrafo sobre la mesa. Al instante oyes un roce seco, como de papel raspando papel. Abres el registro otra vez. La página sigue en blanco."}}),
 
 card("n1_celador",{n:0,who:"Piso de arriba",art:"n1_celador",snd:"wheel",if:s=>s.flags.celador&&s.night<=2,
  text:"Desde recepción oyes rodar una camilla en el piso de arriba. Una voz de hombre cuenta: «Veintinueve, treinta. Ya salieron todos». Reconoces la voz del hombre al que le abriste.",
@@ -250,8 +271,8 @@ card("n2_tubos",{n:2,who:"Fluorescentes",art:"n2_tubos",snd:"relay",
  L:{l:"Cambiar los tubos",fx:{luz:15,nervios:2},r:"Mientras cambias el último, algo respira en la escalera de mano, justo debajo de ti."},
  R:{l:"Dejarlos así",fx:{luz:-10,nervios:6},r:"Al quinto parpadeo, al fondo del pasillo, hay una cama que antes no estaba. Al sexto, está más cerca."}}),
 
-card("n2_vera",{n:2,w:2,who:"Taquilla de Vera",art:"n2_vera",snd:"paper",
- text:"En la taquilla del guardia anterior hay una nota: «Soy Vera, guardia nº 7. NO firmes el libro rojo. Dale de comer al gato, él sabe.»",
+card("n2_vera",{n:2,w:2,who:"Casillero de Vera",art:"n2_vera",snd:"paper",
+ text:"En el casillero del guardia anterior hay una nota: «Soy Vera, guardia nº 7. NO firmes el libro rojo. Dale de comer al gato, él sabe.»",
  L:{l:"Guardar la nota",fx:{nervios:-9},set:{vera:true},r:"La doblas en cuatro. Cuando la abres de nuevo, al final hay una línea más: «Gracias»."},
  R:{l:"Dársela a Ortega",fx:{empresa:15,nervios:2},r:"«Vera era muy creativa. Tírala.» Esa noche, la radio sisea su nombre cada media hora."}}),
 
@@ -274,7 +295,7 @@ card("n2_relevo_monja",{n:2,who:"Sor Remedios",art:"n2_relevo_monja",snd:"breath
 card("n3_0",{device:"radio",n:3,beat:0,who:"Ortega · radio",art:"n3_0",snd:"relay",
  text:"«El generador está fallando. Hoy vigilas desde la sala de calderas. Hay que darle a la manivela de vez en cuando o se apaga el edificio entero. Y tú dentro.»",
  L:{l:"Eso no es mi trabajo",fx:{empresa:-14},r:"«Ahora sí. Enhorabuena por el ascenso. Mismo sueldo.»"},
- R:{l:"Vale, jefe",fx:{empresa:10,luz:8},r:"«Así me gusta. Y si oyes algo en el sótano: son tuberías. Todo son tuberías.»"}}),
+ R:{l:"Está bien, jefe",fx:{empresa:10,luz:8},r:"«Así me gusta. Y si oyes algo en el sótano: son tuberías. Todo son tuberías.»"}}),
 
 card("n3_4",{n:3,beat:4,who:"Generador",art:"n3_4",snd:"drag",
  text:"El generador tose. En el manómetro la aguja no marca presión: marca nombres. Avanza despacio por la esfera y se detiene en el tuyo.",
@@ -306,10 +327,10 @@ card("n3_golpes",{n:3,who:"Tuberías",art:"n3_golpes",snd:"knock",
  L:{l:"Responder igual",fx:{nervios:2},inc:{ines:1},r:"Silencio. Luego tres rápidos, uno lento y una risa de niña que recorre toda la instalación."},
  R:{l:"Aislar la tubería",fx:{puertas:10,luz:-5},r:"Los golpes se trasladan a otra tubería. Y luego a la pared. Y luego a tu silla."}}),
 
-card("n3_visita",{n:3,w:2,who:"Ortega",art:"n3_visita",snd:"knock",
- text:"Ortega aparece en persona. Nunca había venido. Trae un termo y, aunque diluvia, no está mojado.",
- L:{l:"Ofrecerle tu silla",fx:{empresa:15},r:"Se sienta. «Mi padre se sentaba aquí. Él también vigilaba. Bueno, vigila.»"},
- R:{l:"Preguntar por 1986",fx:{empresa:-18,nervios:6},set:{director:true},r:"Deja de sonreír. «En 1986 no pasó nada. Está todo firmado. Lo firmó mi padre.»"}}),
+card("n3_visita",{device:"radio",n:3,w:2,who:"Ortega · radio",art:"n3_visita",snd:"relay",
+ text:"En la sala de calderas encuentras un termo cerrado. La radio hace clic. «Te dejé café. Mi padre se sentaba allí cuando le tocaba vigilar».",
+ L:{l:"Preguntar por su padre",fx:{empresa:15},r:"«Él también vigilaba. Bueno, vigila.» Después solo oyes la portadora."},
+ R:{l:"Preguntar por 1986",fx:{empresa:-18,nervios:6},set:{director:true},r:"«En 1986 no pasó nada. Está todo firmado. Lo firmó mi padre.»"}}),
 
 card("n3_horno",{n:3,who:"Caldera",art:"n3_horno",snd:"knock",
  text:"La caldera se calienta sola. El termómetro marca noventa grados. Desde dentro, algo golpea la compuerta con los nudillos.",
@@ -318,7 +339,7 @@ card("n3_horno",{n:3,who:"Caldera",art:"n3_horno",snd:"knock",
 
 card("n3_mateo",{n:3,who:"Mateo",art:"n3_mateo",snd:"breath",if:s=>s.flags.mateo&&!s.flags.mateo_fin,
  text:"Mateo aparece por el pasillo de calderas, empapado, con el aro de luz apagado. «Oye, ¿qué hora es? Creo que llevo aquí abajo tres noches.»",
- L:{l:"Sacarlo a la calle",fx:{puertas:-10,nervios:-14},set:{mateo_fin:true},r:"Lo acompañas a la verja. Sale corriendo. No vuelve a por el móvil. El móvil sigue emitiendo."},
+ L:{l:"Sacarlo a la calle",fx:{puertas:-10,nervios:-14},set:{mateo_fin:true},r:"Lo acompañas a la verja. Sale corriendo. No regresa por el celular. El celular sigue transmitiendo."},
  R:{l:"Que siga grabando",fx:{empresa:-5,nervios:8},set:{mateo_fin:true},r:"«Esto lo peta», susurra, y vuelve a bajar. Es lo último que le oyes decir."}}),
 
 // ── Noche 4 · Lo que se firmó ──────────────────────────
@@ -328,7 +349,7 @@ card("n4_0",{device:"radio",n:4,beat:0,who:"Ortega · radio",art:"n4_0",snd:"rel
  R:{l:"Luego lo hago",fx:{empresa:-10},r:"«Luego es ahora, {guardia}. En esta empresa siempre es ahora.»"}}),
 
 card("n4_4",{n:4,beat:4,who:"Archivo",art:"n4_4",snd:"paper",
- text:"Al fondo del archivo, una caja sellada: LISTA DE EVACUACIÓN · RIADA 14-XI-1986. Hay una única línea tachada con tinta azul.",
+ text:"Al fondo del archivo, una caja sellada: LISTA DE EVACUACIÓN · INUNDACIÓN 14-XI-1986. Hay una única línea tachada con tinta azul.",
  L:{l:"Llevarte la lista",fx:{empresa:-15,nervios:6},add:["lista"],r:"Junto al tachón, dos firmas: A. Ruiz, celador. Debajo, más grande: E. Ortega, director."},
  R:{l:"Triturarla",fx:{empresa:20,nervios:2},set:{triturada:true},r:"Mientras la trituradora la traga, del motor sale agua. Y un llanto que tarda mucho en callarse."}}),
 
@@ -349,7 +370,7 @@ card("n4_foto",{n:4,who:"Foto de grupo",art:"n4_foto",snd:"paper",
 
 card("n4_confesion",{n:4,who:"Confesionario",art:"n4_confesion",snd:"water",
  text:"Desde la nave de la capilla ves una sombra tras la cortina del confesionario. Al otro lado de la rejilla se oye correr agua.",
- L:{l:"Escuchar",fx:{nervios:6},set:{confesion:true},r:"«Perdóneme, padre, porque taché a mi hija para salvar mi puesto.» El celador llora como un grifo mal cerrado."},
+ L:{l:"Escuchar",fx:{nervios:6},set:{confesion:true},r:"«Perdóneme, padre, porque taché a mi hija para salvar mi puesto.» El celador llora como una llave mal cerrada."},
  R:{l:"Cerrar la capilla",fx:{puertas:15,nervios:-8},r:"Echas la llave. Desde dentro, alguien da las gracias. No sabes por qué."}}),
 
 card("n4_mentira",{device:"radio",n:4,who:"Ortega · radio",art:"n4_mentira",snd:"relay",
@@ -368,17 +389,17 @@ card("n4_relevos",{n:0,who:"Taquillas",art:"n4_relevos",snd:"paper",if:s=>s.guar
  R:{l:"No tocarlo",fx:{nervios:-10},r:"Al salir, oyes la silla crujir como si alguien se sentara."}}),
 
 // ── Noche 5 · El Sector B ──────────────────────────────
-card("n5_0",{n:5,beat:0,who:"Ortega",art:"n5_0",snd:"paper",
- text:"Ortega te espera en el puesto con un libro de tapas rojas. «Última noche de prueba. Al amanecer firmas aquí y pasas a fijo. Para siempre.»",
- L:{l:"Firmaré al amanecer",fx:{empresa:15},r:"«Perfecto.» Acaricia el libro como a un perro viejo."},
- R:{l:"Quiero ver el sótano",fx:{empresa:-15,nervios:2},r:"«Nadie baja al sótano.» Le tiembla el termo. A él también le da miedo."}}),
+card("n5_0",{device:"radio",n:5,beat:0,who:"Ortega · radio",art:"n5_0",snd:"relay",
+ text:"Hay un libro rojo sobre el escritorio. Ortega llama por radio. «Última noche de prueba. Al amanecer firmas ahí y pasas a fijo».",
+ L:{l:"Firmaré al amanecer",fx:{empresa:15},r:"«Perfecto. La página ya está preparada.»"},
+ R:{l:"Quiero ver el sótano",fx:{empresa:-15,nervios:2},r:"«Cierra la puerta del sótano antes de firmar». La radio se queda abierta. Oyes su respiración."}}),
 
 card("n5_4",{n:5,beat:4,who:"Puerta del Sector B",art:"n5_4",snd:"knock",
  text:"La puerta del Sector B. Tras la mirilla, agua hasta la cintura. Desde dentro llaman: tres golpes rápidos y uno lento.",
  L:s=>s.items.includes("llave")
   ?{l:"Abrir con la llave B",r:"La llave B gira. La puerta cede hacia dentro.",fx:{nervios:4},next:"n5_bajar"}
   :{l:"Forzar la puerta",r:"Empujas con el hombro hasta que la puerta cede.",fx:{nervios:12,puertas:-20},next:"n5_bajar"},
- R:{l:"No abrir",fx:{puertas:14,nervios:6},r:"Los golpes paran. Arriba, Ortega aplaude muy despacio."}}),
+ R:{l:"No abrir",fx:{puertas:14,nervios:6},r:"Los golpes paran. Arriba se oye el clic de la radio."}}),
 
 card("n5_bajar",{n:5,chain:true,who:"Sector B",art:"n5_bajar",snd:"water",
  text:s=>"Bajas. El agua está templada, como una bañera olvidada. En la cama 04, bajo la superficie, una niña con "+(s.items.includes("zapato")?"un solo zapato":"los pies descalzos")+" te mira sin parpadear."+(s.items.includes("cuerda")?" Atas la cuerda a la barandilla.":""),
@@ -394,7 +415,7 @@ card("n5_8",{n:5,beat:8,who:"El celador",art:"n5_8",snd:"water",
  R:{l:"Volver al puesto",fx:{empresa:10,nervios:4},r:"Asiente. «Así es mejor. Así nadie se entera.» Y vuelve a su cubo."}}),
 
 card("n5_11",{n:5,beat:11,who:"El libro rojo",art:"n5_11",snd:"paper",
- text:"Ortega abre el libro rojo. Treinta páginas, treinta firmas de guardias. La 31 lleva tu nombre impreso. Faltan treinta y cinco minutos para el amanecer.",
+ text:"Abres el libro rojo por la página marcada. Treinta páginas, treinta firmas de guardias. La 31 lleva tu nombre impreso. Faltan treinta y cinco minutos para el amanecer.",
  L:{l:"Firmar",end:"fijo"},
  R:s=>{
   const truth=s.items.includes("lista")||s.items.includes("tiza");
@@ -418,12 +439,61 @@ card("n5_luz",{n:5,who:"Generador",art:"n5_luz",snd:"drag",
  L:{l:"Bajar la potencia",fx:{luz:-16},r:"Las luces se van apagando por plantas. La última en apagarse es la de la cama 04."},
  R:{l:"Dejarlo todo encendido",fx:{luz:16,nervios:-10},r:"Con tanta luz se ve todo. Se ve demasiado. Se ve quién está sentado en cada cama."}}),
 
-card("n5_ortega",{n:5,who:"Ortega",art:"n5_ortega",snd:"knock",
- text:"Ortega da vueltas por el puesto mirando el reloj. «Mi padre firmó por mí, ¿sabes? Para que yo heredara la empresa. Alguien tiene que estar siempre dentro. Si no, ella sale.»",
- L:{l:"«¿Y qué pasa si sale?»",fx:{empresa:-12,nervios:4},set:{director:true},r:"Se le quiebra la voz. «Pues que todo el mundo sabrá que hubo una víctima. Y que la tachamos.»"},
+card("n5_ortega",{device:"radio",n:5,who:"Ortega · radio",art:"n5_ortega",snd:"relay",
+ text:"Ortega llama por radio. «Mi padre firmó por mí, ¿sabes? Para que yo heredara la empresa. Alguien tiene que estar siempre dentro. Si no, ella sale.»",
+ L:{l:"«¿Y qué pasa si sale?»",fx:{empresa:-12,nervios:4},set:{director:true},r:"Se le quiebra la voz. «Pues que todos sabrán que hubo una víctima. Y que la tachamos.»"},
  R:{l:"«Tranquilo, jefe»",fx:{empresa:12,nervios:-8},r:"«Eres buen guardia. Lo noto. Vas a quedar muy bien en la silla.»"}})
 ];
 
-const api={nights,endings,cards};
+const cameraShots={
+ recepcion:["intro-1","relevo-r","n1-0-r","n1-wait","n1-wait-l","n1-quiet-l"],
+ radio:["relevo","relevo-l","n1-0","n1-0-l","n1-clip-r","n5-ortega","n5-ortega-l","n5-ortega-r"],
+ monitor:["n1-patrol","n1-patrol-l","n1-quiet"],
+ gato:["n1-gato","n1-gato-l","n1-gato-r"],
+ ventana:["n1-patrol-r","n1-clip","n1-clip-l","n1-4-r"],
+ "reja-papel":["n1-4"],
+ "reja-cerca":["n1-reja","n1-reja-r"],
+ "puerta-patio":["n1-quiet-r"],
+ "papel-alfeizar":["n1-reja-l"],
+ desague:["n1-desague"],
+ "desague-limpio":["n1-desague-l","n1-desague-r","n1-11-l"],
+ zapato:["n1-zapato","n1-zapato-r"],
+ "zapato-cajon":["n1-zapato-l"],
+ telefono:["n1-8","n1-8-l","n1-ines-r"],
+ "telefono-descolgado":["n1-ines","n1-ines-l"],
+ registro:["n1-registro","n1-registro-l","n1-registro-r","n1-wait-r","n1-11-r"],
+ amanecer:["n1-11","dawn-1","end-amanecer"],
+ pasillo:["g-ronda","g-portazos","n1-celador"],
+ aseo:["g-espejo","g-espejo-l","g-espejo-r"],
+ montacamas:["g-ascensor","g-ascensor-l","g-ascensor-r"],
+ "tablero-electrico":["g-cuadro","g-cuadro-l","g-cuadro-r"],
+ taquillas:["n2-vera","n4-relevos"],
+ pabellon:["intro-2","dawn-2","n2-8","n2-tubos"],
+ "cama-04":["n2-4","n2-4-r","n2-sabana","n2-sabana-l","n2-sabana-r"],
+ archivo:["intro-4","n4-4"],
+ capilla:["n4-8","n4-organo"],
+ calderas:["intro-3","dawn-3","n3-4","n3-horno","n5-luz"],
+ "sector-b":["intro-5","n5-nivel","n5-bajar","n5-bajar-zapato","n5-bajar-cuerda","n5-bajar-zapato-cuerda"],
+ "escalera-sector-b":["n3-11","n5-4","n5-8"],
+ "libro-rojo":["n5-0","n5-0-l","n5-0-r","n5-11","end-fijo"],
+ "termo-calderas":["n3-visita","n3-visita-l","n3-visita-r"],
+ "final-luz0":["end-luz0"],
+ "final-luz100":["end-luz100"],
+ "final-nervios0":["end-nervios0"],
+ "final-nervios100":["end-nervios100"],
+ "final-puertas0":["end-puertas0"],
+ "final-puertas100":["end-puertas100"],
+ "final-empresa0":["end-empresa0"],
+ "final-empresa100":["end-empresa100"],
+ "final-a-medias":["end-a-medias"],
+ "final-verdad":["end-verdad"],
+};
+const artFiles=new Map(Object.entries(cameraShots).flatMap(([camera,ids])=>ids.map(id=>[id,camera])));
+function artFile(id){
+ const key=id.replaceAll("_","-").toLowerCase();
+ const camera=artFiles.get(key);
+ return camera?"sanatorio/"+camera+".webp":"escena-"+key+".webp";
+}
+const api={nights,endings,cards,artFile};
 if(typeof module!=="undefined")module.exports=api;else root.Cartas=api;
 })(globalThis);

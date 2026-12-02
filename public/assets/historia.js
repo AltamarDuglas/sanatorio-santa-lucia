@@ -3,6 +3,7 @@
 const base=typeof module==="undefined"?root.Cartas:require("./cartas.js");
 const variants={
  n1_ines:[["Sin zapato"],["Con zapato","zapato"]],
+ n1_registro:[["Sin hablar con Inés"],["Después de hablar con Inés","","ines_hablo"]],
  n5_4:[["Sin llave"],["Con llave","llave"]],
  n5_bajar:[["Sin objetos"],["Con zapato","zapato"],["Con cuerda","cuerda"],["Con ambos","zapato cuerda"]],
  n5_8:[["Sin confesión"],["Con confesión","","confesion"]],
@@ -12,6 +13,7 @@ function variant(id,s){
  const has=k=>s.items.includes(k);
  switch(id){
  case "n1_ines":return +has("zapato");
+ case "n1_registro":return +!!s.flags.ines_hablo;
  case "n5_4":return +has("llave");
  case "n5_bajar":return +has("zapato")+2*has("cuerda");
  case "n5_8":return +(!!(s.flags.confesion||s.flags.director));
@@ -23,13 +25,13 @@ function sample(id,v){
  const [,items="",flag]=(variants[id]||[["Normal"]])[v];
  return {items:items.split(" ").filter(Boolean),flags:flag==="rescate"?{de_la_mano:true,ines:4}:{[flag]:true}};
 }
-const reception=["g_madre","g_nada","g_cafe","g_camara","g_farola","g_fichar","n1_mateo2","n1_celador"];
 function belongs(c,n){
  if(c.origen)return belongs(base.cards.find(source=>source.id===c.origen),n);
+ if(n===1)return c.id==="relevo"||(c.n===1&&c.id!=="n1_mateo");
  if(c.n)return c.n===n;
- if(c.id==="n1_celador")return n<=2;
+ if(c.id==="n1_celador")return n===2;
  if(c.id==="n4_relevos")return n>=2;
- return n!==1||reception.includes(c.id)||c.id==="relevo";
+ return true;
 }
 function cards(doc){
  return base.cards.concat(doc.nuevas.map(x=>({...x,chain:true,snd:"air",text:"Escribe lo que pasa.",L:{l:"Investigar"},R:{l:"Esperar"}})));

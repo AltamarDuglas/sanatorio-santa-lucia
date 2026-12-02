@@ -1,0 +1,530 @@
+{
+  "unidades": "m",
+  "ejes": [
+    "x",
+    "altura",
+    "fondo"
+  ],
+  "zonas": {
+    "Recepción": [
+      -3.8,
+      -5,
+      3.8,
+      0,
+      0
+    ],
+    "Patio": [
+      -3.8,
+      0,
+      3.8,
+      8.7,
+      0
+    ],
+    "Corredor": [
+      -1.25,
+      -17,
+      1.25,
+      -5,
+      0
+    ],
+    "Aseo": [
+      1.25,
+      -9.7,
+      4.8,
+      -5.4,
+      0
+    ],
+    "Montacamas": [
+      -4.8,
+      -16.8,
+      -1.25,
+      -13.25,
+      0
+    ],
+    "Taquillas": [
+      -6,
+      -13,
+      -1.25,
+      -7,
+      0
+    ],
+    "Archivo": [
+      1.25,
+      -17,
+      7,
+      -10,
+      0
+    ],
+    "Capilla": [
+      7,
+      -18,
+      16,
+      -8,
+      0
+    ],
+    "Escalera": [
+      -1.25,
+      -24,
+      1.25,
+      -17,
+      0
+    ],
+    "Pabellón": [
+      -5.8,
+      -29,
+      5.8,
+      -6,
+      3.6
+    ],
+    "Calderas": [
+      -7,
+      -24,
+      -1.25,
+      -16,
+      -2.7
+    ],
+    "Sector B": [
+      1.25,
+      -27,
+      8.4,
+      -15,
+      -5.4
+    ]
+  },
+  "camaras": {
+    "recepcion": {
+      "posicion": [
+        -1.28,
+        1.55,
+        -3.62
+      ],
+      "mira": [
+        -0.36,
+        1.32,
+        1.7
+      ],
+      "fovHorizontal": 68,
+      "estado": null
+    },
+    "radio": {
+      "posicion": [
+        -1.23,
+        1.32,
+        -3.11
+      ],
+      "mira": [
+        -1.37,
+        1.05,
+        -2.14
+      ],
+      "fovHorizontal": 46,
+      "estado": null
+    },
+    "monitor": {
+      "posicion": [
+        -1.92,
+        1.36,
+        -3.26
+      ],
+      "mira": [
+        -2.12,
+        1.2,
+        -2.29
+      ],
+      "fovHorizontal": 53,
+      "estado": null
+    },
+    "gato": {
+      "posicion": [
+        1.28,
+        1.13,
+        1.49
+      ],
+      "mira": [
+        2.45,
+        0.2,
+        0.48
+      ],
+      "fovHorizontal": 58,
+      "estado": "cat"
+    },
+    "ventana": {
+      "posicion": [
+        -0.8,
+        1.57,
+        -0.39
+      ],
+      "mira": [
+        0.08,
+        1.3,
+        7
+      ],
+      "fovHorizontal": 57,
+      "estado": null
+    },
+    "reja-papel": {
+      "posicion": [
+        -0.8,
+        1.57,
+        -0.39
+      ],
+      "mira": [
+        0.08,
+        1.3,
+        7
+      ],
+      "fovHorizontal": 57,
+      "estado": "paper-in-gate"
+    },
+    "reja-cerca": {
+      "posicion": [
+        0.3,
+        1.55,
+        6.45
+      ],
+      "mira": [
+        -0.18,
+        0.96,
+        8.59
+      ],
+      "fovHorizontal": 58,
+      "estado": "paper-on-street"
+    },
+    "desague": {
+      "posicion": [
+        2.46,
+        1.45,
+        0.08
+      ],
+      "mira": [
+        2.1,
+        0.02,
+        0.68
+      ],
+      "fovHorizontal": 50,
+      "estado": "leaves"
+    },
+    "zapato": {
+      "posicion": [
+        1.77,
+        0.93,
+        1.08
+      ],
+      "mira": [
+        2.13,
+        0.04,
+        0.27
+      ],
+      "fovHorizontal": 49,
+      "estado": "shoe"
+    },
+    "telefono": {
+      "posicion": [
+        -0.58,
+        1.38,
+        -2.99
+      ],
+      "mira": [
+        -0.2,
+        0.98,
+        -2.16
+      ],
+      "fovHorizontal": 44,
+      "estado": null
+    },
+    "registro": {
+      "posicion": [
+        -0.96,
+        1.56,
+        -3.05
+      ],
+      "mira": [
+        -0.77,
+        0.9,
+        -2.29
+      ],
+      "fovHorizontal": 44,
+      "estado": null
+    },
+    "papel-alfeizar": {
+      "posicion": [
+        -1.28,
+        1.55,
+        -3.62
+      ],
+      "mira": [
+        -0.36,
+        1.32,
+        1.7
+      ],
+      "fovHorizontal": 68,
+      "estado": "paper-on-sill"
+    },
+    "desague-limpio": {
+      "posicion": [
+        2.46,
+        1.45,
+        0.08
+      ],
+      "mira": [
+        2.1,
+        0.02,
+        0.68
+      ],
+      "fovHorizontal": 50,
+      "estado": null
+    },
+    "zapato-cajon": {
+      "posicion": [
+        -2.3,
+        1.23,
+        -3.69
+      ],
+      "mira": [
+        -2.12,
+        0.57,
+        -2.79
+      ],
+      "fovHorizontal": 50,
+      "estado": "shoe-in-drawer"
+    },
+    "telefono-descolgado": {
+      "posicion": [
+        -0.58,
+        1.38,
+        -2.99
+      ],
+      "mira": [
+        -0.2,
+        0.98,
+        -2.16
+      ],
+      "fovHorizontal": 44,
+      "estado": "off-hook"
+    },
+    "libro-rojo": {
+      "posicion": [
+        -1.28,
+        1.55,
+        -3.62
+      ],
+      "mira": [
+        -0.36,
+        1.32,
+        1.7
+      ],
+      "fovHorizontal": 68,
+      "estado": "red-book"
+    },
+    "termo-calderas": {
+      "posicion": [
+        -5.1,
+        -1.18,
+        -18.13
+      ],
+      "mira": [
+        -5.79,
+        -1.73,
+        -19.02
+      ],
+      "fovHorizontal": 53,
+      "estado": "thermos"
+    },
+    "amanecer": {
+      "posicion": [
+        -0.8,
+        1.57,
+        -0.39
+      ],
+      "mira": [
+        0.08,
+        1.3,
+        7
+      ],
+      "fovHorizontal": 57,
+      "estado": "dawn"
+    },
+    "puerta-patio": {
+      "posicion": [
+        2.49,
+        1.48,
+        2.37
+      ],
+      "mira": [
+        2.13,
+        0.75,
+        0.1
+      ],
+      "fovHorizontal": 70,
+      "estado": null
+    },
+    "pasillo": {
+      "posicion": [
+        0.69,
+        1.62,
+        -6.18
+      ],
+      "mira": [
+        0.02,
+        1.39,
+        -16.8
+      ],
+      "fovHorizontal": 67,
+      "estado": null
+    },
+    "taquillas": {
+      "posicion": [
+        -1.53,
+        1.66,
+        -9.67
+      ],
+      "mira": [
+        -4.74,
+        1.48,
+        -12.22
+      ],
+      "fovHorizontal": 66,
+      "estado": null
+    },
+    "aseo": {
+      "posicion": [
+        2.13,
+        1.6,
+        -7.71
+      ],
+      "mira": [
+        4.33,
+        1.18,
+        -8.65
+      ],
+      "fovHorizontal": 60,
+      "estado": null
+    },
+    "montacamas": {
+      "posicion": [
+        0.49,
+        1.64,
+        -15.17
+      ],
+      "mira": [
+        -3.78,
+        1.23,
+        -15.3
+      ],
+      "fovHorizontal": 63,
+      "estado": null
+    },
+    "tablero-electrico": {
+      "posicion": [
+        -0.32,
+        1.58,
+        -11.03
+      ],
+      "mira": [
+        1.11,
+        1.32,
+        -11.38
+      ],
+      "fovHorizontal": 43,
+      "estado": null
+    },
+    "pabellon": {
+      "posicion": [
+        -0.06,
+        5.22,
+        -27.93
+      ],
+      "mira": [
+        1.0,
+        4.64,
+        -9.0
+      ],
+      "fovHorizontal": 70,
+      "estado": null
+    },
+    "cama-04": {
+      "posicion": [
+        -0.98,
+        5.1,
+        -25.05
+      ],
+      "mira": [
+        -4.34,
+        4.23,
+        -23.6
+      ],
+      "fovHorizontal": 59,
+      "estado": null
+    },
+    "archivo": {
+      "posicion": [
+        1.6,
+        1.6,
+        -13.61
+      ],
+      "mira": [
+        6.9,
+        1.34,
+        -12.43
+      ],
+      "fovHorizontal": 64,
+      "estado": null
+    },
+    "capilla": {
+      "posicion": [
+        8.05,
+        1.61,
+        -11.85
+      ],
+      "mira": [
+        11.62,
+        1.28,
+        -17.13
+      ],
+      "fovHorizontal": 69,
+      "estado": null
+    },
+    "calderas": {
+      "posicion": [
+        -1.72,
+        -1.1,
+        -22.76
+      ],
+      "mira": [
+        -4.8,
+        -1.43,
+        -20.4
+      ],
+      "fovHorizontal": 71,
+      "estado": null
+    },
+    "sector-b": {
+      "posicion": [
+        2.65,
+        -3.71,
+        -22.75
+      ],
+      "mira": [
+        6.8,
+        -4.54,
+        -22.8
+      ],
+      "fovHorizontal": 66,
+      "estado": null
+    },
+    "escalera-sector-b": {
+      "posicion": [
+        0.57,
+        -1.17,
+        -23.7
+      ],
+      "mira": [
+        0.54,
+        -4.63,
+        -19.8
+      ],
+      "fovHorizontal": 60,
+      "estado": null
+    }
+  }
+}

@@ -16,7 +16,7 @@ function field(parent,label,value,update,multiline=true){
  input.oninput=()=>{update(input.value);changed()};wrap.append(input);parent.append(wrap);return input;
 }
 function action(parent,label,run){const b=by("button",label);b.type="button";b.onclick=run;parent.append(b);return b}
-const conditions={n1_mateo2:"Aparece después de dejar entrar a Mateo y de otra escena.",n1_celador:"Requiere haber dejado entrar al hombre de la reja.",g_gato_bufa:"Requiere que Lázaro esté contigo.",g_gato_monitor:"Puede aparecer si Lázaro todavía no está contigo.",n1_gato:"Puede aparecer si Lázaro todavía no está contigo.",n4_relevos:"Disponible desde la segunda noche si hubo relevo.",n2_relevo_monja:"Requiere haber recibido los remedios.",n3_mateo:"Requiere haber dejado entrar a Mateo y que su historia siga abierta."};
+const conditions={n1_mateo2:"Requiere que una partida previa haya dejado entrar a Mateo.",n1_celador:"Requiere que una partida previa haya dejado entrar al hombre de la reja.",g_gato_bufa:"Requiere que Lázaro esté contigo.",g_gato_monitor:"Puede aparecer si Lázaro todavía no está contigo.",n4_relevos:"Disponible desde la segunda noche si hubo relevo.",n2_relevo_monja:"Requiere haber recibido los remedios.",n3_mateo:"Requiere que una partida previa haya dejado entrar a Mateo."};
 function menu(){
  const nav=$("nodes");nav.replaceChildren();
  function group(name,entries){
@@ -33,7 +33,7 @@ function menu(){
 }
 function select(key){id=key;version=0;render();if(innerWidth<760)$("workspace").scrollIntoView({block:"start"})}
 function heading(parent,title,art,caption){
- const row=by("div",undefined,"scenehead"),img=by("img");img.alt="";img.src="assets/escena-"+art.replaceAll("_","-").toLowerCase()+".webp";
+ const row=by("div",undefined,"scenehead"),img=by("img");img.alt="";img.src="assets/"+Cartas.artFile(art);
  const block=by("div");block.append(by("small",caption),by("h2",title));row.append(img,block);parent.append(row)
 }
 function render(){

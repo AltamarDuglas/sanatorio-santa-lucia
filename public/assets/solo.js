@@ -77,21 +77,25 @@ function blip(freq,end,vol,dur,type="sine",when=0){
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.05);
 }
-function heartbeat(){blip(62,40,.32,.16);blip(58,38,.22,.14,"sine",.2);}
-function whoosh(){if(!sound)return;Interfono.foley("air",0);}
+function heartbeat(){if(!Interfono.play("latido",.85,0,{wet:false})){blip(62,40,.32,.16);blip(58,38,.22,.14,"sine",.2);}}
+function whoosh(){if(!sound)return;Interfono.play("whoosh",.3,0,{wet:false});}
 let sceneTimers=[];
 function clearSceneSound(){
  for(const timer of sceneTimers)clearTimeout(timer);
  sceneTimers=[];
 }
 const devices={
- radio:{file:"escena-n1-0.webp",name:"la radio",prompt:"Se escucha estática. Toca la radio para escuchar.",area:[28,34,42,40]},
+ radio:{file:Cartas.artFile("n1_0"),name:"la radio",prompt:"Se escucha estática. Toca la radio para escuchar.",area:[23,33,51,46]},
  celular:{file:"escena-g-madre.webp",name:"el celular",prompt:"El celular vibra. Toca la pantalla para revisarlo.",area:[31,30,34,40]},
- telefono:{file:"objeto-telefono.webp",name:"el teléfono rojo",prompt:"Suena el teléfono rojo. Toca el auricular para contestar.",area:[25,9,65,70]}
+ telefono:{file:Cartas.artFile("n1_8"),name:"el teléfono rojo",prompt:"Suena el teléfono rojo. Toca el auricular para contestar.",area:[16,17,66,62]}
 };
-let alertTimer=0,alertBus=null,alertKey="";
+let alertTimer=0,alertBus=null,alertKey="",alertSources=[];
+// Tres timbres cortos y uno largo: el mismo ritmo de los golpes en la reja.
+const callRhythm=[0,.32,.64,1.45];
 function stopAlert(){
  clearInterval(alertTimer);alertTimer=0;alertKey="";
+ for(const src of alertSources)try{src.stop()}catch{}
+ alertSources=[];
  if(alertBus){alertBus.disconnect();alertBus=null;}
 }
 function deviceTone(type,start,end,at,length,volume){
@@ -111,16 +115,24 @@ function syncAlert(){
  alertKey=key;alertBus=ctx.createGain();alertBus.connect(ctx.destination);
  function signal(){
   const t=ctx.currentTime;
+  const rec=src=>{if(src)alertSources.push(src);return src;};
+  alertSources=alertSources.slice(-8);
   if(device==="radio"){
-   Interfono.foley("relay",-.24);
-   deviceTone("triangle",1070,770,t+.05,.15,.055);
+   if(rec(Interfono.play("estatica",.38,-.3,{dur:1.7})))rec(Interfono.play("squelch",.55,-.3,{at:1.7}));
+   else{Interfono.foley("relay",-.24);deviceTone("triangle",1070,770,t+.05,.15,.055);}
   }else if(device==="celular"){
-   for(const delay of [0,.33])deviceTone("sawtooth",104,88,t+delay,.22,.046);
+   if(!rec(Interfono.play("vibrar",.6,.15,{wet:false})))for(const delay of [0,.33])deviceTone("sawtooth",104,88,t+delay,.22,.046);
   }else{
-   for(const delay of [0,.36])for(const hz of [440,490])deviceTone("triangle",hz,hz+5,t+delay,.29,.07);
+   const firstNightCall=s.card==="n1_8";
+   const delays=firstNightCall?callRhythm:[0];
+   for(const [i,delay] of delays.entries()){
+    const length=firstNightCall?(i<3?.2:1.1):2.3;
+    if(!rec(Interfono.play("telefono",.75,.35,{at:delay,dur:length})))
+     for(const hz of [440,490])deviceTone("triangle",hz,hz+5,t+delay,Math.min(length,.29),.07);
+   }
   }
  }
- signal();alertTimer=setInterval(signal,device==="radio"?3400:2700);
+ signal();alertTimer=setInterval(signal,device==="radio"?3400:device==="celular"?4600:3200);
 }
 document.addEventListener("visibilitychange",syncAlert);
 window.addEventListener("pagehide",stopAlert);
@@ -135,7 +147,9 @@ function incoming(v,device){
  $("ignoreCall").hidden=!phoneChoice;$("ignoreCall").textContent=v.L.l;
  target.onclick=()=>{
   if(!T.waitingDevice(s))return;
-  stopAlert();s=T.touchDevice(s);
+  stopAlert();
+  if(sound)Interfono.play(device==="telefono"?"descolgar":device==="radio"?"squelch":"whoosh",.8,device==="telefono"?.3:-.3);
+  s=T.touchDevice(s);
   if(phoneChoice)s=T.choose(s,"R");
   render();
   if(!phoneChoice)card.focus({preventScroll:true});
@@ -143,16 +157,78 @@ function incoming(v,device){
  $("ignoreCall").onclick=()=>{if(T.waitingDevice(s)&&s.card==="n1_8"){stopAlert();s=T.choose(s,"L");render()}};
  syncAlert();
 }
+// Sonidos propios de cada escena: [grabación, retraso en ms, paneo, volumen, opciones].
+const SCENE_SFX={
+ relevo:[["squelch",0,-.3,.6],["estatica",120,-.3,.22,{dur:2.4}]],
+ n1_0:[["squelch",0,-.3,.6],["estatica",120,-.3,.22,{dur:3}]],
+ n1_patrol:[["estatica",0,-.2,.28,{dur:1.2}]],
+ n1_gato:[["maullido",700,.45,.75]],
+ n1_clip:[["reja",0,.55,.55,{dur:3.2}]],
+ n1_reja:[["exterior",0,0,.55,{dur:8}],["pasos",0,0,.45,{dur:3}],["reja",1700,.25,.4,{dur:2}]],
+ n1_desague:[["exterior",0,.2,.4,{dur:7}],["desague",250,.3,.75]],
+ n1_zapato:[["goteo",0,.1,.6,{dur:5}]],
+ n1_wait:[["pagina",500,0,.45]],
+ // Inés se oye bajito por el auricular: una conversación que no se entiende.
+ n1_ines:[["cinta",200,.1,.15,{dur:7}],["ines",1100,.15,.35,{wet:false}]],
+ n1_quiet:[["goteo",0,.35,.28,{dur:5}]],
+ n1_registro:[["pagina",0,0,.6],["escribir",1100,0,.8]],
+ n1_11:[["exterior",0,0,.3,{dur:6}]],
+ g_cafe:[["cafetera",0,.4,.7]],
+ g_ronda:[["fluorescente",0,.2,.45,{dur:5}],["pasos",400,-.2,.4,{dur:4}]],
+ g_portazos:[["portazo",0,-.7,.45],["portazo",900,-.35,.6],["portazo",1700,0,.8]],
+ g_silla:[["arrastre",0,.3,.8]],
+ g_ascensor:[["ascensor",0,.2,.6]],
+ g_farola:[["chispas",0,-.4,.5,{dur:1.5}]],
+ g_cuadro:[["fluorescente",0,.2,.5,{dur:3}],["chispas",600,.2,.45,{dur:1.6}]],
+ g_gato_bufa:[["bufido",0,.2,.85]],
+ g_gato_monitor:[["estatica",0,0,.2,{dur:.8}],["ronroneo",300,0,.5,{dur:7}]],
+ g_espejo:[["goteo",0,0,.5,{dur:4}]],
+ g_voz:[["respiracion",0,-.6,.6,{dur:4}]],
+ g_canica:[["golpe",0,-.3,.35,{rate:1.8}],["golpe",380,-.1,.3,{rate:1.9}],["golpe",700,.1,.25,{rate:2}]],
+ n2_tubos:[["fluorescente",0,0,.5,{dur:5}]],
+ n2_cama:[["ruedas",0,-.3,.7]],
+ n3_rata:[["arrastre",0,.4,.5,{rate:1.4}]],
+ n4_organo:[["organo",0,0,.5,{dur:8}]]
+};
+// Sonido del resultado de cada decisión (carta.lado). Lista vacía: solo queda la lluvia de fondo.
+const OUTCOME_SFX={
+ "n1_0.L":[["squelch",0,-.3,.5]],
+ "n1_patrol.L":[["estatica",0,-.2,.15,{dur:.6}]],"n1_patrol.R":[],
+ "n1_gato.L":[["maullido",300,.4,.45,{rate:1.08}]],"n1_gato.R":[["ronroneo",0,.3,.5,{dur:5}]],
+ "n1_clip.L":[["reja",0,.5,.4,{dur:2}]],"n1_clip.R":[["estatica",0,-.3,.12,{dur:1}]],
+ "n1_4.R":[],
+ "n1_reja.L":[["exterior",0,0,.45,{dur:6}],["papel",400,0,.5,{dur:2}]],
+ "n1_reja.R":[["exterior",0,0,.45,{dur:6}],["reja",0,.2,.5,{dur:2.5}]],
+ "n1_desague.L":[["exterior",0,.2,.35,{dur:6}],["desague",0,.2,.85]],"n1_desague.R":[["exterior",0,.2,.35,{dur:6}],["desague",0,.2,.85]],
+ "n1_zapato.L":[["cajon",0,.1,.9],["goteo",4700,.1,.35,{dur:3}]],
+ "n1_zapato.R":[["portazo",300,0,.2],["goteo",900,.2,.3,{dur:4}]],
+ "n1_wait.L":[],"n1_wait.R":[["escribir",0,0,.8]],
+ "n1_8.L":[],
+ "n1_ines.L":[["cinta",0,0,.15,{dur:5}],["ines2",250,.15,.3,{wet:false}]],"n1_ines.R":[["colgar",0,.3,.8]],
+ "n1_quiet.L":[],"n1_quiet.R":[["pasos",0,0,.35,{dur:2.5}]],
+ "n1_registro.L":[["escribir",0,0,.8]],"n1_registro.R":[["escribir",0,0,.8],["pagina",2200,0,.5]],
+ "n1_11.L":[["exterior",0,0,.45,{dur:6}]],"n1_11.R":[["escribir",0,0,.8]]
+};
+function outcomeSound(o){
+ const list=OUTCOME_SFX[o.key];
+ if(!list||(list.length&&!Interfono.has(list[0][0]))){Interfono.foley(o.sound);return;}
+ for(const [name,delay,pan,vol,opts] of list)sceneTimers.push(setTimeout(()=>Interfono.play(name,vol,pan,opts)||Interfono.foley(name,pan),delay));
+}
 function soundScene(v){
  clearSceneSound();
  if(!sound)return;
+ const list=SCENE_SFX[v.id];
+ if(list&&Interfono.has(list[0][0])){
+  for(const [name,delay,pan,vol,opts] of list)sceneTimers.push(setTimeout(()=>Interfono.play(name,vol,pan,opts)||Interfono.foley(name,pan),delay));
+  return;
+ }
  if(v.id==="n4_organo"){organ();return;}
  if(!v.device)Interfono.foley(v.snd);
  const play=(cue,delay,pan)=>sceneTimers.push(setTimeout(()=>Interfono.foley(cue,pan),delay));
  if(v.id==="g_portazos"){
   play("knock",540,-.25);play("knock",890,.1);
- }else if(v.id==="n3_golpes"||v.id==="n5_4"){
-  play("knock",180,-.3);play("knock",355,0);play("knock",1010,.25);
+ }else if(["n1_4","n3_golpes","n5_4"].includes(v.id)){
+  for(const [i,delay] of callRhythm.slice(1).entries())play("knock",delay*1000,[-.3,0,.25][i]);
  }else if(v.id==="n2_cama"||v.id==="n1_celador"){
   play("wheel",930,-.25);play("wheel",1860,.15);
  }else if(v.id==="n2_gotera"||v.id==="n4_confesion"){
@@ -167,7 +243,7 @@ function sting(){
  for(const [f,d] of [[880,.9],[932,.85],[1245,.7],[415,1.1]])blip(f,f*.42,.09,d,"sawtooth");
  Interfono.foley("knock",0);
 }
-function toll(){for(let i=0;i<3;i++)blip(110,104,.25,2.4,"triangle",i*1.4),blip(220*1.19,220,.06,2,"sine",i*1.4);}
+function toll(){if(Interfono.play("campana",.7,0))return;for(let i=0;i<3;i++)blip(110,104,.25,2.4,"triangle",i*1.4),blip(220*1.19,220,.06,2,"sine",i*1.4);}
 
 // ── Texto ───────────────────────────────────────────────
 // Con los nervios de punta, el texto miente un poco.
@@ -186,7 +262,7 @@ function show(id){for(const x of ["sTitle","sGame","sPanel"])$(x).hidden=x!==id;
 const card=$("card");
 let busy=false;
 
-const artUrl=id=>{const file="escena-"+id.replaceAll("_","-").toLowerCase()+".webp";return 'url("'+new URL("assets/"+file,document.baseURI).href+'")';};
+const artUrl=id=>'url("'+new URL("assets/"+Cartas.artFile(id),document.baseURI).href+'")';
 
 function render(prev){
  if(!s){titleScreen();return;}
@@ -196,7 +272,7 @@ function render(prev){
   panel({art:o.art,kicker:"Noche "+s.night,title:o.title,text:s.last,buttons:[["Continuar",()=>{
    s.outcome=null;s.last=null;s.lastScare=false;render(prev);
   }]]});
-  if(sound)Interfono.foley(o.sound);
+  if(sound)outcomeSound(o);
   if(o.scare)scare(o.art,o.sound);
   return;
  }
@@ -223,8 +299,6 @@ function render(prev){
  setText($("text"),v.text);
  $("who").textContent=v.who;
  const inscriptions={
-  n1_registro:"04:15 · "+s.guard.name,
-  n1_gato:"LÁZARO · STA. LUCÍA · 1984",
   n2_sabana:"INÉS RUIZ · SECTOR B · CAMA 04",
   n2_11:"GUARDIA DE NOCHE: "+s.guard.name+" · ALTA: NUNCA",
   n3_4:s.guard.name,
