@@ -200,6 +200,8 @@ function render(prev){
   if(o.scare)scare(o.art,o.sound);
   return;
  }
+ // Solo está abierta hasta ULTIMA_NOCHE: lo demás queda en «Continuará».
+ if(s.night>ULTIMA_NOCHE&&s.phase!=="end")return panelContinuara();
  if(s.phase==="intro")return panelIntro();
  if(s.phase==="dawn")return panelDawn();
  if(s.phase==="end")return panelEnd();
@@ -266,7 +268,16 @@ function panelDawn(){
  const n=T.night(s);
  panel({art:"dawn-"+s.night,kicker:"06:00 · Fin de la noche "+s.night,title:"Sigues aquí",text:n.dawn,
   note:"Dormir de día te templa un poco. Las barras se acercan al centro.",
-  buttons:[["Volver a las 23:00",()=>{const p={...s.m};s=T.nextNight(s);render(p);}]]});
+  buttons:[s.night>=ULTIMA_NOCHE?["Continuar",panelContinuara]:["Volver a las 23:00",()=>{const p={...s.m};s=T.nextNight(s);render(p);}]]});
+}
+// ── Continuará ──────────────────────────────────────────
+const ULTIMA_NOCHE=1;
+function panelContinuara(){
+ const n=T.nights[ULTIMA_NOCHE];
+ panel({art:n.art,kicker:"Fin de la noche "+ULTIMA_NOCHE+" · "+s.guard.name+", guardia nº "+s.guard.n,title:"Continuará…",
+  text:"Mañana te toca el "+n.place.toLowerCase()+". Treinta camas de hierro, olor a lejía vieja y un puesto al fondo, junto a la cama 04. La noche "+n.n+" todavía no está abierta.",
+  note:"Puedes volver a jugar la noche 1 para descubrir otras decisiones y finales.",
+  buttons:[["Jugar otra vez la noche 1",()=>{s=T.newRun();render();}],["Ver expediente",openFile,"ghost"]]});
 }
 function panelEnd(){
  const e=T.endings[s.ending],isNew=!store.endings.includes(s.ending);
