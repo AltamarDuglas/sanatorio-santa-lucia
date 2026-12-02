@@ -6,6 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
+ASSETS = ROOT/'public'/'assets'
+LAST_DEPTH = None
 FACES = []
 CAMS = [((-1.28,1.55,-3.62),(-.36,1.32,1.7),68),
         ((-.8,1.57,-.39),(.08,1.30,7),57),
@@ -109,8 +111,7 @@ def build():
         wall(x,0,11.3,1.32,3.5,.18)
         box(x+.24,1.15,11.25,.68,1.33,.04,(39,49,51),"glass")
 
-def visitor(z,con_hoja=True):
-    x=-.31
+def visitor(z,con_hoja=True,x=-.31):
     for dx in [-.095,.095]:box(x+dx-.05,.02,z-.06,.10,.63,.15,(38,40,41))
     tapered(x,z,.48,.98,.29,.22,(116,115,91),n=6)
     tapered(x,z,1.46,.28,.18,.10,(50,54,50),n=6)
@@ -177,6 +178,8 @@ def render(camera):
                 label=np.asarray(SIGN);tx=np.clip(((X+1.95)/2.2*160).astype(int),0,159);ty=np.clip(((3.24-Y)/.42*30).astype(int),0,29)
                 pat*=label[ty,159-tx]/255.
             frame[y0:y1+1,x0:x1+1][mask]=col*tone*pat[:,None]
+    global LAST_DEPTH
+    LAST_DEPTH=depth
     yy,xx=np.mgrid[:H,:W];frame*=np.clip(1.09-.18*((xx-W/2)/(W/2))**2-.10*((yy-H/2)/(H/2))**2,.68,1)[:,:,None]
     dither=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])[yy%4,xx%4]
     return Image.fromarray(np.uint8(np.clip(np.floor((frame+dither[:,:,None]*.37)/6)*6,0,255)))
@@ -213,6 +216,94 @@ def floorplan():
     d.text((15,16),"PLANTA BAJA",fill="#aab7a8",font=font(12,True))
     return im
 
+# ── Lluvia, farola y reja ───────────────────────────────
+LAMPARA_REJA=(249,197,109)
+def proyectar(camera,pt):
+    pos,target,fov=camera
+    pos=np.array(pos);forward=unit(np.array(target)-pos);right=unit(np.cross([0,1,0],forward));up=np.cross(forward,right)
+    W,H=360,260;foc=W/2/np.tan(np.deg2rad(fov)/2);v=np.array(pt)-pos;ds=v@forward
+    return W/2+foc*(v@right)/ds,H/2-foc*(v@up)/ds
+
+def lluvia(im,camera,seed,paraguas=None,densidad=620,fuera=.75):
+    """Gotas solo fuera de la ventana. paraguas=(x,z,radio,alto): la lluvia se parte sobre algo que no se ve."""
+    rng=np.random.default_rng(seed);capa=Image.new("RGBA",im.size,(0,0,0,0));d=ImageDraw.Draw(capa)
+    domo=None
+    if paraguas:
+        px,pz,r,h=paraguas
+        cx,cy=proyectar(camera,(px,h,pz));ex,_=proyectar(camera,(px+r,h,pz));_,gy=proyectar(camera,(px,0,pz));_,ty=proyectar(camera,(px,h+r*.55,pz))
+        domo=(cx,cy,abs(ex-cx),cy-ty,gy)
+    for _ in range(densidad):
+        x=rng.uniform(-20,380);y=rng.uniform(-10,262);n=rng.uniform(5,11);a=int(rng.uniform(55,105))
+        x2,y2=x+n*.22,y+n
+        if domo:
+            cx,cy,rx,ry,gy=domo;k=(x2-cx)/rx
+            if abs(k)<1:
+                tope=cy-ry*np.sqrt(1-k*k)
+                if tope<y2 and y<gy:
+                    if y>=tope:continue
+                    x2,y2=x+(tope-y)*.22,tope
+                    for s in (-1,1):d.line([(x2,y2),(x2+s*rng.uniform(1.5,3),y2-rng.uniform(1,2.5))],fill=(205,214,206,a+40))
+        d.line([(x,y),(x2,y2)],fill=(176,190,188,a))
+    if domo:
+        # Las gotas que revientan dibujan el contorno de lo que está ahí parado.
+        cx,cy,rx,ry,gy=domo
+        for _ in range(int(densidad*.07)):
+            k=rng.uniform(-.97,.97);x2=cx+k*rx;y2=cy-ry*np.sqrt(1-k*k);n=rng.uniform(5,10);a=int(rng.uniform(80,130))
+            d.line([(x2-n*.22,y2-n),(x2,y2)],fill=(176,190,188,a))
+            for s in (-1,1):d.line([(x2,y2),(x2+s*rng.uniform(1.5,3.5),y2-rng.uniform(1,3))],fill=(214,222,212,a+50))
+    mascara=Image.fromarray(np.uint8((LAST_DEPTH>fuera)*255))
+    alfa=Image.fromarray(np.uint8(np.asarray(capa)[:,:,3]*(np.asarray(mascara)/255.)))
+    capa.putalpha(alfa)
+    return Image.alpha_composite(im.convert("RGBA"),capa).convert("RGB")
+
+def farola_apagada():
+    """Apaga el farol de la reja: sin luz cálida y sin brillo propio."""
+    for i,(pts,col,mat) in enumerate(FACES):
+        if mat=="lamp" and tuple(col)==LAMPARA_REJA:FACES[i]=(pts,np.array((58,60,55),float),"metal")
+    del LIGHTS[2]
+
+def huella(x,z,izquierda):
+    ring=[(x+.1*np.cos(t)+(.015 if izquierda else -.015)*np.sin(t),.006,z+.2*np.sin(t)) for t in np.arange(10)*np.pi/5]
+    face(ring,(22,25,23),"metal")
+
+def suelo_seco(x,z,r):
+    ring=[(x+r*np.cos(t),.005,z+.8*r*np.sin(t)) for t in np.arange(12)*np.pi/6]
+    face(ring,(64,70,66),"metal")
+
+def escenas_reja_y_farola():
+    total=len(FACES);luces=list(LIGHTS)
+    def limpiar():
+        del FACES[total:];FACES[:total]=base;LIGHTS[:]=luces
+    base=list(FACES)
+    calle=lambda:box(-3.83,-.19,9,7.66,.18,2.3,(62,67,64),"paving")
+    pics={}
+    # n1_4: desde la ventana solo se ve algo blanco entre los barrotes.
+    box(-.3,.95,8.49,.2,.27,.012,(214,200,160),"paper")
+    pics['n1-4']=render(CAMS[1]);limpiar()
+    # n1_reja: en la reja, el hombre recoge la hoja mojada.
+    cam=((.3,1.55,4.7),(-.3,1.25,9.4),50)
+    calle();visitor(8.92)
+    pics['n1-reja']=lluvia(render(cam),cam,11);limpiar()
+    # Le abre: el hombre ya está en la puerta de recepción.
+    calle();visitor(.62,x=1.98)
+    pics['n1-reja-l']=lluvia(render(CAMS[2]),CAMS[2],12);limpiar()
+    # No le abre: la acera vacía y la hoja dentro del patio.
+    calle();box(-.44,.012,5.72,.26,.011,.34,(192,182,150),"paper")
+    pics['n1-reja-r']=lluvia(render(CAMS[1]),CAMS[1],13);limpiar()
+    # g_farola: la luz de la reja muere; la lluvia se parte sobre algo que no se ve.
+    calle();farola_apagada();suelo_seco(-.15,2.9,.33)
+    hueco=(-.15,2.9,.36,1.12)
+    pics['g-farola']=lluvia(render(CAMS[1]),CAMS[1],21,paraguas=hueco,densidad=1700);limpiar()
+    # Luz de emergencia: patio vacío y dos huellas hundidas junto a la reja.
+    calle();farola_apagada();LIGHTS.append(((1.9,2.6,.55),(.80,.92,1.0),26.0))
+    huella(-.5,7.55,True);huella(-.22,7.5,False)
+    pics['g-farola-l']=lluvia(render(CAMS[1]),CAMS[1],22);limpiar()
+    # Quedarse a oscuras escuchando: más lejos de la ventana, el hueco sigue ahí.
+    calle();farola_apagada();suelo_seco(-.15,2.9,.33)
+    cam=((-1.05,1.42,-1.25),(-.1,1.25,7),60)
+    pics['g-farola-r']=lluvia(render(cam),cam,23,paraguas=hueco,densidad=1700,fuera=1.25);limpiar()
+    return pics
+
 def make():
     build()
     # Celular personal al lado del registro. El teléfono rojo es una línea interna.
@@ -229,10 +320,11 @@ def make():
     box(-.44,.012,5.72,.26,.011,.34,(192,182,150),"paper")
     inside=render(CAMS[1])
     del FACES[total:]
+    extra=escenas_reja_y_farola()
     for name,pic in {'intro-1':chair,'n1-0':radio,'n1-0-l':radio,'n1-0-r':chair,
         'n1-4':arrival,'n1-4-l':window,'n1-4-r':inside,
-        'g-madre':phone,'g-madre-l':phone,'g-madre-r':phone}.items():
-        pic.save(ROOT/'assets'/('escena-'+name+'.webp'),lossless=True)
+        'g-madre':phone,'g-madre-l':phone,'g-madre-r':phone,**extra}.items():
+        pic.save(ASSETS/('escena-'+name+'.webp'),lossless=True)
     sheet=Image.new("RGB",(1120,1200),"#121b1c");d=ImageDraw.Draw(sheet)
     d.text((38,24),"SANTA LUCÍA   /   NOCHE 1",font=font(19,True),fill="#b4b496")
     d.text((36,54),"Recepción y patio",font=font(40,True),fill="#ede6cc")

@@ -22,3 +22,8 @@ En Windows también puedes abrir **«Abrir mapa de decisiones.cmd»**.
 - `public/assets/` — scripts, estilos e imágenes del juego, sin cambios.
 - `legacy-online/` — versión anterior con servidor Node propio y modo multijugador (no la usa la versión actual).
 - `arte/`, `version-anterior/` — material de trabajo.
+
+## Créditos
+
+- `public/assets/lapiz-escribiendo.mp3`: «pencil_write» del pack [Pencil Sounds](https://opengameart.org/node/132692) en OpenGameArt, licencia CC0.
+- Las escenas de la noche 1 (incluidas la farola y la reja) se generan con `python arte/noche-1/maqueta.py`.

@@ -151,12 +151,17 @@ card("g_nada",{n:0,repeat:true,w:.3,who:"Puesto de guardia",art:"g_nada",snd:"ai
 card("n1_0",{device:"radio",n:1,beat:0,who:"Ortega · radio",art:"n1_0",snd:"relay",
  text:"La radio del escritorio hace clic. «{guardia}, soy Ortega. Firma el registro en cada ronda. Si suena el teléfono rojo, déjalo sonar. Y mantén cerrada la puerta del sótano».",
  L:{l:"Preguntar por el teléfono",fx:{nervios:6,empresa:-6},r:"«Es una línea interna. Antes conectaba con el sótano». Oyes el clic de la radio. Te quedas mirando el teléfono."},
- R:{l:"Confirmar las instrucciones",fx:{empresa:10},r:"«Bien. A las seis paso por el registro». Sueltas el botón de la radio y anotas la hora."}}),
+ R:{l:"Confirmar las instrucciones",fx:{empresa:10},snd:"escribir",r:"«Bien. A las seis paso por el registro». Sueltas el botón de la radio y anotas la hora."}}),
 
-card("n1_4",{n:1,beat:4,who:"Hombre en la reja",art:"n1_4",snd:"knock",
- text:"Algo golpea la reja. Desde la silla alcanzas a ver una hoja entre los barrotes. Te acercas a la ventana. Un hombre con impermeable levanta el papel desde la acera. «¿Sabe dónde está la cama cuatro?»",
- L:{l:"Salir a abrirle",fx:{puertas:-18,nervios:2},set:{celador:true},r:"Sales al patio y abres. El hombre pasa a tu lado con la lista pegada al pecho. Cierras la reja. Cuando vuelves a recepción, la puerta del pasillo se está cerrando."},
- R:{l:"Dejar la reja cerrada",fx:{puertas:14,nervios:6},r:"Le dices desde la ventana que espere. Te agachas a buscar la radio. Al levantar la vista, ves la hoja dentro del patio. El hombre sigue en la acera, con la mano vacía."}}),
+card("n1_4",{n:1,beat:4,who:"La reja",art:"n1_4",snd:"knock",
+ text:"Algo golpea la reja bajo la lluvia. Desde la silla no ves nada, así que te acercas a la ventana: al otro lado del patio, algo blanco asoma entre los barrotes. Dudas si quedarte adentro o salir a ver.",
+ L:{l:"Salir a ver",fx:{nervios:2},next:"n1_reja"},
+ R:{l:"Quedarte adentro",fx:{puertas:14,nervios:6},r:"Te quedas junto a la ventana. Los golpes siguen un rato y se detienen. Cuando vuelves a mirar, la cosa blanca es una hoja y está dentro del patio, pegada al suelo mojado. Al otro lado de la reja, un hombre de impermeable te mira con la mano vacía."}}),
+
+card("n1_reja",{n:1,chain:true,free:true,who:"Hombre en la reja",art:"n1_reja",snd:"water",
+ text:"Cruzas el patio bajo el agua y llegas a la reja. En la acera, un hombre de impermeable recoge una hoja mojada del suelo y te mira. «¿Sabe dónde está la cama cuatro?»",
+ L:{l:"Abrirle la reja",fx:{puertas:-18,nervios:2},set:{celador:true},r:"Abres. El hombre pasa a tu lado con la hoja pegada al pecho, sin esperar respuesta. Cierras la reja y vuelves corriendo. Cuando llegas a recepción, la puerta del pasillo se está cerrando."},
+ R:{l:"Dejarla cerrada",fx:{puertas:12,nervios:8},r:"Le dices que el sanatorio está cerrado. Él asiente, dobla la hoja y se la guarda. Vuelves a recepción sin darle la espalda. Desde la ventana, la acera ya está vacía, pero la hoja está dentro del patio, pegada al suelo."}}),
 
 card("n1_8",{device:"telefono",n:1,beat:8,who:"Teléfono rojo",art:"n1_8",snd:"phone",
  text:"Desde el escritorio llega un timbre. Es el teléfono rojo. En la pantalla dice «SÓTANO». Recuerdas la instrucción de Ortega.",

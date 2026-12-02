@@ -3,13 +3,7 @@ const HistoriaDatos = {
     "n1_0.0": {
       "text": "«{guardia}, soy Ortega. Firma el registro en cada ronda. Si suena el teléfono rojo, déjalo sonar. Y mantén cerrada la puerta del sótano».",
       "R": {
-        "r": "«Bien. A las 6:00 AM paso por el registro». Sueltas el botón de la radio y anotas la hora. {Prompt: Aqui debe sonar alguien rayando en papel, busca en internet sonidos que puedan pegar}"
-      }
-    },
-    "n1_4.0": {
-      "text": "Algo golpea la reja. Desde la silla no ves nada, así que te acercas a la ventana: al otro lado del patio, algo blanco asoma entre los barrotes. Dudas si quedarte adentro o salir a ver \n\n{prompt: mejoremos la historia con esto: Algo golpea la reja bajo la lluvia. Desde la silla no ves nada, así que te acercas a la ventana: al otro lado del patio, algo blanco asoma entre los barrotes. Dudas si quedarte adentro o salir a ver.\n\nParte 2:\n\nCruzas el patio bajo el agua y llegas a la reja. En la acera, un hombre de impermeable recoge una hoja mojada del suelo y te mira.\n—¿Sabe dónde está la cama cuatro?\n\n\nEs decir agrega otra interaccion o desicion antes de ir a abrir la reja, si no se habre que ocurra algo y ya o que la historia siga su ritmo}",
-      "L": {
-        "l": "Salir a abrirle "
+        "r": "«Bien. A las 6:00 AM paso por el registro». Sueltas el botón de la radio y anotas la hora."
       }
     },
     "n1_8.0": {
@@ -34,9 +28,10 @@ const HistoriaDatos = {
       }
     },
     "g_farola.0": {
-      "text": "La luz de la reja muere. Miras por la ventana: en mitad del patio hay un espacio hueco donde las gotas se parten, como si golpearan un paraguas invisible. {Prompt: Mejora la imagen para que no sea foto realista y de espacio a la imaginacion, no seas tan grafico en las imagenes}",
+      "text": "La luz de la reja muere. Miras por la ventana: en mitad del patio hay un espacio hueco donde las gotas se parten, como si golpearan un paraguas invisible.",
       "R": {
-        "r": "Apartas la vista. Oyes caer la lluvia sobre la piedra. Junto a la reja suena distinta, como si golpeara una tela. {Prompt: Esta decision no le veo mucho sentido, podriamos mejorarla ? o hacerla más clara?}"
+        "l": "Quedarte a oscuras y escuchar",
+        "r": "No enciendes nada. Te quedas quieto junto a la ventana y escuchas. En todo el patio la lluvia golpea la piedra; en ese hueco suena distinta, hueca, como sobre una tela tensa. Sea lo que sea, sigue ahí de pie, mojándose, mirando hacia recepción."
       },
       "L": {
         "r": "La luz de emergencia alcanza el patio. Está vacío, pero junto a la reja distingues dos huellas profundas hundidas en el barro."

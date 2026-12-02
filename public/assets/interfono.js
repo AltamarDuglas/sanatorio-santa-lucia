@@ -5,6 +5,8 @@ const Interfono = (() => {
  let animation=0, timers=[], echoes=[], kick=0, travel=0, sourceTime=0;
  let canvas, caption, pulseLamp, reduced=false, kind="metal";
  let beam, mark, found, inscription, onFind;
+ // Grabaciones reales (CC0). Si aún no cargaron, foley() usa el sonido sintetizado.
+ const samples={escribir:"assets/lapiz-escribiendo.mp3"}, buffers={};
  function init(context){
   if(ctx)return;
   ctx=context;master=ctx.createGain();master.gain.value=.72;
@@ -15,6 +17,14 @@ const Interfono = (() => {
   room=ctx.createConvolver();const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*.65),ctx.sampleRate);
   for(let ch=0;ch<2;ch++){const a=ir.getChannelData(ch);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,4)*.26;}
   room.buffer=ir;const wet=ctx.createGain();wet.gain.value=.22;room.connect(wet).connect(master);
+  for(const [k,url] of Object.entries(samples))fetch(new URL(url,document.baseURI)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buf=>{buffers[k]=buf}).catch(()=>{});
+ }
+ function sample(type,vol,pan){
+  const buf=buffers[type];if(!buf)return false;
+  const src=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+  src.buffer=buf;g.gain.value=vol;if(p.pan)p.pan.value=pan;
+  src.connect(g).connect(p);p.connect(master);p.connect(room);
+  src.onended=()=>{src.disconnect();g.disconnect();p.disconnect();};src.start();return true;
  }
  function enable(on,context){
   if(on)init(context);enabled=on;if(!ctx)return;
@@ -62,6 +72,7 @@ const Interfono = (() => {
    case "wheel":hiss(570,.9,.15,.75,pan);tone(930,760,.035,.52,pan,"triangle");break;
    case "water":tone(780,246,.13,.24,pan);hiss(1200,.4,.12,.4,pan);break;
    case "paper":hiss(2260,1.3,.27,.29,pan);tone(130,90,.028,.36,pan,"sawtooth");break;
+   case "escribir":if(!sample("escribir",.95,pan*.3)){hiss(2260,1.3,.27,.29,pan);tone(130,90,.028,.36,pan,"sawtooth");}break;
    case "phone":tone(443,445,.07,.65,pan);tone(520,518,.055,.62,pan);break;
    case "breath":hiss(370,1.7,.17,1.2,pan);hiss(880,1.9,.08,.85,pan);break;
    case "relay":tone(173,112,.11,.27,pan,"triangle");hiss(770,.9,.14,.16,pan);break;

@@ -98,7 +98,7 @@ function choose(s,side){
   art=c.art+"-L"+(s.items.includes("llave")?"-llave":"-forzar");
 
  }
- s.outcome=s.last?{art,title:o.l,sound:v.device?"relay":c.snd,scare:!!o.scare}:null;
+ s.outcome=s.last?{art,title:o.l,sound:o.snd||(v.device?"relay":c.snd),scare:!!o.scare}:null;
  s.log.push({night:s.night,time:clock(s),who:c.who,pick:o.l,r:o.r||""});
  if(o.end)return finish(s,o.end);
  const broke=METERS.find(k=>s.m[k]<=0||s.m[k]>=100);
