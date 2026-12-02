@@ -1,0 +1,96 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e0d">
+<title>El Turno Nocturno</title>
+<link rel="icon" href="assets/vigilia.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/turno.css">
+<script src="assets/interfono.js" defer></script>
+<script src="assets/cartas.js" defer></script>
+<script src="assets/historia-datos.js" defer></script>
+<script src="assets/historia.js" defer></script>
+<script src="assets/turno.js" defer></script>
+<script src="assets/solo.js" defer></script>
+</head>
+<body>
+<header class="top">
+ <span class="brand"><img src="assets/vigilia.svg" alt=""><span>SANATORIO STA. LUCÍA</span></span>
+ <nav>
+  <a href="editor.html" class="editor-link">Mapa de decisiones</a>
+  <button type="button" id="fileBtn">Expediente</button>
+  <button type="button" id="sound" aria-pressed="false">Sonido: no</button>
+ </nav>
+</header>
+
+<main>
+ <!-- Título -->
+ <section class="screen title" id="sTitle">
+  <img class="logo" src="assets/titulo.png" alt="El Turno Nocturno">
+  <p class="tagline">Cinco noches. Cuatro cosas que vigilar. Una niña que nadie sacó del sótano.</p>
+  <div class="howto">
+   <p>Desliza cada carta a la izquierda o a la derecha para decidir. Cada decisión mueve tus cuatro barras:</p>
+   <ul>
+    <li><b>Luz</b>: el generador. Sin luz, a oscuras. Demasiada, todo arde.</li>
+    <li><b>Nervios</b>: con pánico huyes hacia donde no debes. Con demasiada calma, te duermes.</li>
+    <li><b>Puertas</b>: si lo abres todo, entran. Si lo sellas todo, te encierras con lo que ya está dentro.</li>
+    <li><b>Empresa</b>: si Ortega te odia, te despide. Si te adora, te hace fijo. Para siempre.</li>
+   </ul>
+   <p>Si una barra llega al vacío o al tope, pierdes el turno y llega otro guardia.</p>
+  </div>
+  <div class="titlebtns">
+   <button type="button" class="big" id="continue" hidden></button>
+   <button type="button" class="big" id="play">Empezar el turno</button>
+  </div>
+ </section>
+
+ <!-- Juego -->
+ <section class="screen game" id="sGame" hidden>
+  <div class="meters" id="meters"></div>
+  <div class="hud"><span id="hudNight"></span><strong id="hudTime"></strong><span id="hudGuard"></span></div>
+  <div class="prompt" aria-live="polite">
+   <p class="result" id="result"></p>
+   <p class="text" id="text"></p>
+  </div>
+  <div id="incoming" hidden>
+   <div class="device-scene"><img id="deviceImage" alt=""><button type="button" id="deviceTarget"><span aria-hidden="true"></span></button></div>
+   <button type="button" id="ignoreCall" hidden></button>
+  </div>
+  <div class="table" id="decisionTable">
+   <div class="deck" aria-hidden="true"></div>
+   <div class="card" id="card" tabindex="0" aria-describedby="text">
+    <div class="art" id="art"></div>
+    <div class="scan"></div>
+    <span class="choice" id="choice"></span>
+    <span class="inscription" id="inscription" hidden></span>
+    <span class="who" id="who"></span>
+   </div>
+  </div>
+  <div class="actions" id="decisionActions">
+   <button type="button" class="act" id="bL" data-side="L"><kbd>←</kbd><span></span></button>
+   <button type="button" class="act" id="bR" data-side="R"><span></span><kbd>→</kbd></button>
+  </div>
+  <ul class="items" id="items" aria-label="Objetos"></ul>
+ </section>
+
+ <!-- Paneles: noche, amanecer, final -->
+ <section class="screen panel" id="sPanel" hidden>
+  <div class="panelart" id="pArt"></div>
+  <div class="panelcopy">
+   <p class="kicker" id="pKicker"></p>
+   <h2 id="pTitle"></h2>
+   <p id="pText"></p>
+   <p class="note" id="pNote"></p>
+   <div class="panelbtns" id="pBtns"></div>
+  </div>
+ </section>
+</main>
+
+<dialog id="file" aria-labelledby="fileTitle">
+ <div class="filehead"><h2 id="fileTitle">Expediente</h2><button type="button" id="fileClose" aria-label="Cerrar">✕</button></div>
+ <div id="fileBody"></div>
+</dialog>
+<div class="flash" id="flash" aria-hidden="true"></div>
+</body>
+</html>

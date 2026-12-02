@@ -1,0 +1,35 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#131413">
+<title>El Turno Nocturno · Hasta la calle</title>
+<link rel="icon" href="assets/vigilia.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/turno.css">
+<script src="assets/interfono.js" defer></script>
+<script src="assets/turno.js" defer></script>
+<script src="assets/solo.js" defer></script>
+</head>
+<body>
+<header class="masthead"><div class="mastinner"><a href="./" class="brand"><img src="assets/vigilia.svg" alt=""><span>EL TURNO NOCTURNO</span></a><button type="button" class="sound" id="sound" aria-pressed="false">Activar sonido</button></div></header>
+<main>
+ <div class="hero"><h1>Hasta la <em>calle</em></h1><p id="step"></p></div>
+ <section class="status" aria-label="Estado del rescate">
+  <div class="clock" id="clock"><strong id="minutes"></strong><span>Antes de perder el paso</span></div>
+  <ul class="people">
+   <li><strong>Rosa</strong><span id="rosa"></span></li>
+   <li><strong>Ada</strong><span id="ada"></span></li>
+  </ul>
+ </section>
+ <section class="case" id="case" aria-label="Escena actual">
+  <div class="still" id="still"><span class="camera" id="speaker"></span><span class="scan"></span><span class="swipecue" id="swipecue" aria-hidden="true"></span></div>
+  <div class="casecopy" aria-live="polite" aria-atomic="true"><p id="after" class="after"></p><h2 id="title"></h2><p id="line"></p></div>
+ </section>
+ <p class="equipment" id="equipment" hidden></p>
+ <div class="actions" id="actions" role="group" aria-label="Decisiones"></div>
+ <p class="keys" id="keys">Elige un botón o usa <kbd>←</kbd> <kbd>→</kbd>.</p>
+ <details id="journal"><summary>Registro del rescate</summary><ol id="events"></ol></details>
+</main>
+</body>
+</html>
