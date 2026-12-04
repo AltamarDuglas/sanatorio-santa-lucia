@@ -415,25 +415,44 @@ function tilt(dir,soft){
 let drag=null,held=null;
 card.onpointerdown=e=>{
  if(busy||s?.phase!=="card"||!e.isPrimary)return;
- card.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId,dx:0};card.style.transition="none";
+ if(T.waitingDevice(s))return;
+ card.setPointerCapture(e.pointerId);
+ drag={x:e.clientX,id:e.pointerId,dx:0,width:card.offsetWidth,touch:e.pointerType==="touch",dir:null,frame:0};
+ card.classList.remove("enter");
+ card.style.transition="none";
 };
 card.onpointermove=e=>{
- const r=card.getBoundingClientRect();
- card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+ if(!drag&&e.pointerType==="mouse"&&document.body.classList.contains("dark")){
+  const r=card.getBoundingClientRect();
+  card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+  card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+ }
  if(drag?.id!==e.pointerId)return;
  drag.dx=e.clientX-drag.x;
- card.style.transform=`translateX(${drag.dx}px) rotate(${drag.dx/16}deg)`;
- const dir=Math.abs(drag.dx)<28?0:Math.sign(drag.dx);
- tilt(dir);preview(dir?dir<0?"L":"R":null);
+ if(!drag.frame)drag.frame=requestAnimationFrame(paintDrag);
 };
+function paintDrag(){
+ drag.frame=0;
+ const {dx,touch,width}=drag;
+ const limit=width*.075;
+ const shift=touch?limit*Math.tanh(dx/limit):dx;
+ card.style.transform=`translate3d(${shift}px,0,0) rotate(${touch?0:shift/16}deg)`;
+ const dir=Math.abs(dx)<(touch?12:28)?0:Math.sign(dx);
+ if(dir===drag.dir)return;
+ drag.dir=dir;
+ tilt(dir);preview(dir<0?"L":dir>0?"R":null);
+}
 function endDrag(e,cancel){
  if(drag?.id!==e.pointerId)return;
- const dx=drag.dx;drag=null;card.style.transition="";
- if(!cancel&&Math.abs(dx)>card.offsetWidth*.32)return decide(dx<0?"L":"R");
+ const dx=e.clientX-drag.x,width=drag.width;
+ cancelAnimationFrame(drag.frame);
+ drag=null;card.style.transition="";
+ if(!cancel&&Math.abs(dx)>width*.32)return decide(dx<0?"L":"R");
  card.style.transform="";tilt(0);preview(null);
 }
 card.onpointerup=e=>endDrag(e,false);
 card.onpointercancel=e=>endDrag(e,true);
+card.onlostpointercapture=e=>endDrag(e,true);
 card.onpointerleave=()=>{if(!drag){card.style.removeProperty("--mx");}};
 
 // Teclado: la primera flecha inclina y enseña; la segunda (o Enter) confirma.

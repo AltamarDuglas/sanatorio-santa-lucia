@@ -1,5 +1,13 @@
 import LegacyScripts from "@/components/LegacyScripts";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#0d0e0d",
+};
+
 export const metadata = {
   title: "El Turno Nocturno",
   icons: { icon: { url: "/assets/vigilia.svg", type: "image/svg+xml" } },

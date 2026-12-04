@@ -95,6 +95,13 @@ main{position:relative;z-index:1;width:min(560px,calc(100% - 24px));margin:0 aut
 .choice.left{text-align:left}
 .choice.right{text-align:right}
 
+@media (pointer:coarse){
+ body{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .card{will-change:transform}
+ .card:active .art{animation-play-state:paused}
+ .choice{padding:12px 14px;background:#10120ff2;line-height:1.35;transition:none}
+}
+
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .act{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 11px;background:#181a17;border:1px solid var(--edge);text-align:left;font-size:14px;line-height:1.2}
 #bR{justify-content:flex-end;text-align:right}
