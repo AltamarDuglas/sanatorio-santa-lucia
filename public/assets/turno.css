@@ -185,3 +185,8 @@ dialog::backdrop{background:#000c}
 #ignoreCall{display:block;margin:14px auto 0}
 #incoming[hidden],#ignoreCall[hidden],#decisionTable[hidden],#decisionActions[hidden]{display:none}
 @keyframes device-signal{50%{opacity:.32}}
+
+#guide { width:min(90vw,32rem); max-height:85dvh; overflow:auto; margin:auto; padding:1.5rem; background:#171b18; color:#eee9d9; border:1px solid #77796a; }
+#guide::backdrop { background:rgba(6,9,8,.94); }
+#volumeNotice { position:fixed; z-index:100; top:18%; left:50%; transform:translateX(-50%); padding:.7rem 1rem; background:#171b18; border:1px solid #77796a; color:#eee9d9; white-space:nowrap; pointer-events:none; }
+.top nav { flex-wrap:wrap; }

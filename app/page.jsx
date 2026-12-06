@@ -31,15 +31,14 @@ export default function Juego() {
         <nav>
           <a href="editor.html" className="editor-link">Mapa de decisiones</a>
           <button type="button" id="fileBtn">Expediente</button>
+          <button type="button" id="quieter" aria-label="Bajar volumen del juego">?</button>
+          <button type="button" id="louder" aria-label="Subir volumen del juego">+</button>
           <button type="button" id="sound" aria-pressed="false">Sonido: no</button>
         </nav>
       </header>
 
-      <main>
-        {/* Título */}
-        <section className="screen title" id="sTitle">
-          <img className="logo" src="assets/titulo.png" alt="El Turno Nocturno" />
-          <p className="tagline">Cinco noches. Cuatro cosas que vigilar. Una niña que nadie sacó del sótano.</p>
+      <dialog id="guide" aria-labelledby="guideTitle">
+        <h2 id="guideTitle">Antes de fichar</h2>
           <div className="howto">
             <p>Desliza cada carta a la izquierda o a la derecha para decidir. Cada decisión mueve tus cuatro barras:</p>
             <ul>
@@ -50,6 +49,15 @@ export default function Juego() {
             </ul>
             <p>Si una barra llega al vacío o al tope, pierdes el turno y llega otro guardia.</p>
           </div>
+        <button className="big" id="guideClose" autoFocus>Entendido</button>
+      </dialog>
+      <output id="volumeNotice" hidden></output>
+      <main>
+        {/* Título */}
+        <section className="screen title" id="sTitle">
+          <img className="logo" src="assets/titulo.png" alt="El Turno Nocturno" />
+          <p className="tagline">Cinco noches. Cuatro cosas que vigilar. Una niña que nadie sacó del sótano.</p>
+          <button type="button" id="guideOpen">C?mo jugar</button>
           <div className="titlebtns">
             <button type="button" className="big" id="continue" hidden></button>
             <button type="button" className="big" id="play">Empezar el turno</button>

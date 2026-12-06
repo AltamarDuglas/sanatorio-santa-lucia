@@ -47,10 +47,43 @@ function preview(side){
 
 // ── Sonido ──────────────────────────────────────────────
 let ctx=null,sound=false,drone=null,beatTimer=0;
+let gameOutput, volumeTimer;
+let volume = Number.isFinite(store.volume) ? Math.max(0, Math.min(100, store.volume)) : 100;
+function changeVolume(step){
+ volume = Math.max(0, Math.min(100, volume + step));
+ store.volume = volume;
+ save();
+ if(gameOutput) gameOutput.gain.setTargetAtTime(volume / 100, ctx.currentTime, .015);
+ if(!sound && step > 0) setSound(true);
+ const notice = $("volumeNotice");
+ notice.textContent = "Volumen del juego ? " + volume + " %";
+ notice.hidden = false;
+ clearTimeout(volumeTimer);
+ volumeTimer = setTimeout(() => { notice.hidden = true; }, 1800);
+}
+$("quieter").onclick = () => changeVolume(-10);
+$("louder").onclick = () => changeVolume(10);
+document.addEventListener("keydown", event => {
+ const step = {AudioVolumeUp:10, VolumeUp:10, AudioVolumeDown:-10, VolumeDown:-10}[event.key];
+ if(!step || !event.cancelable) return;
+ event.preventDefault();
+ changeVolume(step);
+});
+const guide = $("guide");
+$("guideOpen").onclick = () => guide.showModal();
+$("guideClose").onclick = () => guide.close();
+guide.addEventListener("close", () => { store.guideSeen = true; save(); });
+if(!store.guideSeen) guide.showModal();
 async function setSound(on){
  try{
-  if(on){ctx??=new AudioContext();await ctx.resume();}
-  sound=on&&!!ctx;Interfono.enable(sound,ctx);
+  if(on){if(!gameOutput){
+   ctx = new AudioContext();
+   gameOutput = ctx.createGain();
+   gameOutput.gain.value = volume / 100;
+   gameOutput.connect(ctx.destination);
+  }
+  await ctx.resume();}
+  sound=on&&!!ctx;Interfono.enable(sound,ctx,gameOutput);
  }catch{sound=false;}
  $("sound").textContent="Sonido: "+(sound?"sí":"no");$("sound").setAttribute("aria-pressed",String(sound));
  if(!sound)clearSceneSound();
@@ -61,7 +94,7 @@ function ambience(){
  if(sound&&!drone){
   const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
   o1.frequency.value=48;o2.frequency.value=48.7;o2.type="sawtooth";f.type="lowpass";f.frequency.value=180;g.gain.value=.028;
-  o1.connect(f);o2.connect(f);f.connect(g).connect(ctx.destination);o1.start();o2.start();drone={o1,o2,g};
+  o1.connect(f);o2.connect(f);f.connect(g).connect(gameOutput);o1.start();o2.start();drone={o1,o2,g};
  }else if(!sound&&drone){drone.o1.stop();drone.o2.stop();drone=null;}
  if(drone){
   const hz=[48,61,35,73,42][(s?.night||1)-1];
@@ -75,7 +108,7 @@ function blip(freq,end,vol,dur,type="sine",when=0){
  if(!sound)return;const t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();
  o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.05);
+ o.connect(g).connect(gameOutput);o.start(t);o.stop(t+dur+.05);
 }
 function heartbeat(){if(!Interfono.play("latido",.85,0,{wet:false})){blip(62,40,.32,.16);blip(58,38,.22,.14,"sine",.2);}}
 function whoosh(){if(!sound)return;Interfono.play("whoosh",.3,0,{wet:false});}
@@ -112,7 +145,7 @@ function syncAlert(){
  if(key===alertKey)return;
  stopAlert();
  if(!key)return;
- alertKey=key;alertBus=ctx.createGain();alertBus.connect(ctx.destination);
+ alertKey=key;alertBus=ctx.createGain();alertBus.connect(gameOutput);
  function signal(){
   const t=ctx.currentTime;
   const rec=src=>{if(src)alertSources.push(src);return src;};

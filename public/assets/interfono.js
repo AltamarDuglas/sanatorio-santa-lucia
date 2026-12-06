@@ -14,11 +14,11 @@ const Interfono = (() => {
  const CUES={knock:["golpe",.95],wheel:["ruedas",.7],water:["goteo",.75,{dur:4}],paper:["papel",.75],phone:["descolgar",.9],
   breath:["respiracion",.7,{dur:5}],tape:["cinta",.45,{dur:2.5}],drag:["arrastre",.8],relay:["estatica",.4,{dur:1.3}],metal:["golpe",.55,{rate:1.25}]};
  let thunder=0;
- function init(context){
+ function init(context,output){
   if(ctx)return;
   ctx=context;master=ctx.createGain();master.gain.value=.72;
   const limit=ctx.createDynamicsCompressor();limit.threshold.value=-17;limit.ratio.value=6;
-  master.connect(limit).connect(ctx.destination);
+  master.connect(limit).connect(output || ctx.destination);
   noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
   const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
   room=ctx.createConvolver();const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*.65),ctx.sampleRate);
@@ -60,8 +60,8 @@ const Interfono = (() => {
   clearTimeout(thunder);if(!enabled)return;
   thunder=setTimeout(()=>{play("trueno",.32+Math.random()*.25,Math.random()*1.4-.7,{rate:.85+Math.random()*.2,wet:false});rumble();},45000+Math.random()*65000);
  }
- function enable(on,context){
-  if(on)init(context);enabled=on;if(!ctx)return;
+ function enable(on,context,output){
+  if(on)init(context,output);enabled=on;if(!ctx)return;
   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(on?.72:0,ctx.currentTime,.025);
   if(on&&!rain)startRain();
   else if(!on)stopRain();
