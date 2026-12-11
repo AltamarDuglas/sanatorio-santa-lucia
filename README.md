@@ -30,6 +30,8 @@ En Windows también puedes abrir **«Abrir mapa de decisiones.cmd»**.
 - Con NumPy y Pillow instalados, `python arte/noche-1/maqueta.py` reconstruye las mallas, el plano y las referencias PNG. También acepta nombres de cámara, por ejemplo `python arte/noche-1/maqueta.py gato telefono`.
 - `public/assets/sanatorio/` contiene las placas fotográficas en WebP, generadas con ImageGen. Las variantes reutilizan la cámara cuando cambia el estado de un objeto. `Cartas.artFile()` vincula cartas, resultados y finales a sus placas.
 
+El celador juega solo: los vivos llegan por radio o teléfono y lo demás son rastros. Lo ocurrido en noviembre de hace cuarenta años solo se insinúa. Las noches 1 y 2 tienen acertijos (la clave de golpes, la cama de Inés, el plano del pabellón y el lado de los pasos) y sustos diferidos (`late` en las cartas, `LATE_SFX` en `solo.js`). Las noches 3 a 5 esperan su reescritura según [las pautas](arte/pautas-noches-3-a-5.md).
+
 La primera noche fija doce rondas en orden. La lluvia y el pestillo hacen verosímil el primer ruido. El agua que retrocede explica cómo aparece el zapato, y el patrón de timbres enlaza la llamada con la reja. Las decisiones determinan qué pruebas guarda el guardia y cuánto llega a saber de Inés.
 
 Para continuar, conviene asignar cámara y estado de los objetos antes de encargar cada placa. Para un cambio de luz o de utilería, se puede partir de la toma fotográfica aprobada y usar la maqueta para comprobar el encuadre. Los embeddings podrían servir para buscar escenas por tema cuando crezca el archivo. La posición de puertas, objetos y cámaras se consulta directamente en el modelo.

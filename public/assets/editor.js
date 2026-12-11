@@ -27,7 +27,8 @@ function menu(){
  const fixed=pool.filter(c=>c.beat!==undefined).sort((a,b)=>a.beat-b.beat);
  group("Recorrido de la noche",[["intro","Inicio del turno"],...fixed.map(c=>[c.id,c.who+" · ronda "+(1+c.beat)]),...(night<5?[["dawn","Amanecer"]]:[])]);
  group("Pueden salir entre rondas",pool.filter(c=>!c.chain&&c.beat===undefined).map(c=>[c.id,c.who]));
- group("Por una decisión",pool.filter(c=>c.chain).map(c=>[c.id,c.who]));
+ group("Interrupciones",pool.filter(c=>c.id==="n1_celular").map(c=>[c.id,c.who+" · momento aleatorio"]));
+ group("Por una decisión",pool.filter(c=>c.chain&&c.id!=="n1_celular").map(c=>[c.id,c.who]));
  group("Cambio de guardia",[["relevo","Relevo"]]);
  group("Finales",Object.entries(Cartas.endings).map(([k,e])=>["fin."+k,doc.finales[k]?.title||e.title]));
 }
@@ -54,9 +55,9 @@ function render(){
   field(scene,"Desenlace",data.text,val=>(doc.finales[k]??={}).text=val);
   scene.append(by("p",e.final?"Aquí termina la historia.":"Después puedes llamar al relevo y repetir esta noche.","hint"));return;
  }
- const c=find(id),v=Historia.resolve(c,Historia.sample(id,version),doc),key=id+"."+version;
+ const c=find(id),state=Historia.sample(id,version),v=Historia.resolve(c,state,doc),key=id+"."+version;
  const patch=()=>doc.escenas[key]??={};
- heading(scene,c.who,c.art,c.n?"NOCHE "+c.n:"ESCENA COMPARTIDA");
+ heading(scene,c.who,Historia.sceneArt(state,c.art),c.n?"NOCHE "+c.n:"ESCENA COMPARTIDA");
  if(!c.n)scene.append(by("p","Los cambios a esta escena se aplican en las noches donde aparece.","hint"));
  if(conditions[id])scene.append(by("p",conditions[id],"hint"));
  if(Historia.variants[id]){

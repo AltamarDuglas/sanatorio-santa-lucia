@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "editor": "node scripts/editor.mjs"
+    "editor": "node scripts/editor.mjs",
+    "test": "node --test scripts/turno.test.cjs"
   },
   "dependencies": {
     "next": "^16.5.0",

@@ -5,8 +5,8 @@ const Interfono = (() => {
  let animation=0, timers=[], echoes=[], kick=0, travel=0, sourceTime=0;
  let canvas, caption, pulseLamp, reduced=false, kind="metal";
  let beam, mark, found, inscription, onFind;
- // Grabaciones reales (CC0). Si aún no cargaron, foley() usa el sonido sintetizado.
- const samples={escribir:"assets/lapiz-escribiendo.mp3"}, buffers={};
+ // Grabaciones CC0 y la nota de voz sintética. foley() cubre los efectos mientras se cargan.
+ const samples={escribir:"assets/lapiz-escribiendo.mp3",nota:"assets/sonidos/nota.wav"}, buffers={};
  for(const k of ["telefono","estatica","squelch","vibrar","maullido","bufido","ronroneo","lluvia","trueno","golpe","golpes",
   "reja","pasos","arrastre","ruedas","goteo","desague","papel","pagina","cinta","respiracion","exterior","cajon","ines","ines2","fluorescente",
   "chispas","latido","campana","ascensor","cafetera","portazo","descolgar","colgar","organo","whoosh"])samples[k]="assets/sonidos/"+k+".mp3";
@@ -47,14 +47,21 @@ const Interfono = (() => {
   if(buffers.lluvia){
    const src=ctx.createBufferSource(),g=ctx.createGain();
    src.buffer=buffers.lluvia;src.loop=true;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.3,ctx.currentTime+2);
-   src.connect(g).connect(master);src.start();rain=src;rain.real=true;
+   src.connect(g).connect(master);src.start();rain=src;rain.real=true;rain.g=g;rain.level=.3;
   }else{
    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
    src.buffer=noise;src.loop=true;filter.type="lowpass";filter.frequency.value=1250;g.gain.value=.032;
-   src.connect(filter).connect(g).connect(master);src.start();rain=src;
+   src.connect(filter).connect(g).connect(master);src.start();rain=src;rain.g=g;rain.level=.032;
   }
  }
  function stopRain(){if(rain){rain.stop();rain=null;}}
+ // Antes de un susto la lluvia amaina: la calma es parte de la trampa.
+ function hush(on,seconds=1.6){
+  if(!rain?.g||!ctx)return;
+  const g=rain.g.gain,t=ctx.currentTime;
+  g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
+  g.setTargetAtTime(on?rain.level*.22:rain.level,t,on?seconds/3:.04);
+ }
  // Truenos lejanos cada minuto y pico, a un lado u otro.
  function rumble(){
   clearTimeout(thunder);if(!enabled)return;
@@ -208,5 +215,5 @@ const Interfono = (() => {
   el.onkeydown=e=>{const v={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];if(v){e.preventDefault();move(beam.x+v[0],beam.y+v[1]);}};
   reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;sourceTime=performance.now();travel=0;paint.position=.1;animation=requestAnimationFrame(paint);
  }
- return {enable,foley,play,has:k=>!!buffers[k],choice,mount,listen,stop,touch,answer,distant,stopEcho};
+ return {enable,foley,play,hush,has:k=>!!buffers[k],choice,mount,listen,stop,touch,answer,distant,stopEcho};
 })();
