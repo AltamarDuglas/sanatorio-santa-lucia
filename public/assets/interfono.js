@@ -190,6 +190,8 @@ tape:["cinta",.45,{dur:2.5}],drag:["arrastre",.8],relay:["estatica",.4,{dur:1.3}
   const t=ctx.currentTime;r.g.gain.cancelScheduledValues(t);r.g.gain.setTargetAtTime(.0001,t,.08);
   setTimeout(()=>{for(const src of r.sources)try{src.stop();}catch{}r.g.disconnect();},400);
  }
+ // Fuera del juego la tormenta se apaga; vuelve al entrar.
+ function weather(on){if(!ctx||!enabled)return;if(on&&!rain)startRain();else if(!on)stopRain();}
  // La tormenta crece con la noche y los nervios (0.7 … 1.3).
  function storm(level){stormBase=Math.max(.6,Math.min(1.35,level));}
  // ── Voces que no se entienden ──────────────────────────
@@ -529,5 +531,5 @@ tape:["cinta",.45,{dur:2.5}],drag:["arrastre",.8],relay:["estatica",.4,{dur:1.3}
   el.onkeydown=e=>{const v={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];if(v){e.preventDefault();move(beam.x+v[0],beam.y+v[1]);}};
   reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;sourceTime=performance.now();travel=0;paint.position=.1;animation=requestAnimationFrame(paint);
  }
- return {enable,foley,play,hush,silence,murmur,breathe,drop,glass,patter,muffle,storm,has:k=>!!buffers[k],choice,mount,listen,stop,touch,answer,distant,stopEcho};
+ return {enable,foley,play,hush,silence,weather,murmur,breathe,drop,glass,patter,muffle,storm,has:k=>!!buffers[k],choice,mount,listen,stop,touch,answer,distant,stopEcho};
 })();

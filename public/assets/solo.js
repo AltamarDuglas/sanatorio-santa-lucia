@@ -54,7 +54,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 let volume=Number.isFinite(store.volume)?clamp(store.volume,0,100):65;
 const enabled=()=>store.incidents!==false;
 const inDialog=()=>!!document.querySelector("dialog[open]");
-const mutedByScene=()=>document.hidden||["off","return"].includes($("blackout").dataset.stage)&&$("blackout").open;
+const mutedByScene=()=>["off","return"].includes($("blackout").dataset.stage)&&$("blackout").open;
 
 function mix(level,time=.025){
  if(!gameOutput)return;
@@ -238,8 +238,6 @@ $("guideOpen").onclick=$("settings").onclick=()=>openGuide();
 $("guideClose").onclick=()=>guide.close();
 $("backToTitle").onclick=()=>{
  guide.close();
- pauseScene();
- setSound(false,false);
  s=null;
  titleScreen();
 };
@@ -258,6 +256,49 @@ async function startLaunch(){
  launch="";
  enterRun(run);
  if(!full)fullGate();
+}
+function stopDrone(){if(drone){drone.o1.stop();drone.o2.stop();drone=null;}}
+// ── Lo que se queda sonando ─────────────────────────────
+// Al salir del juego (al título, a otra pestaña, minimizado) la lluvia y el zumbido se apagan,
+// pero el sanatorio no te suelta: cada tanto, sin aviso, suena algo de la partida. Bajito, lejos,
+// sin texto ni imagen que lo explique. Más seguido cuanto más avanzaste. Solo con sustos activados.
+let echoTimer=0;
+const outside=()=>document.hidden||(!$("sGame").hidden||!$("sPanel").hidden?false:true);
+function echoReady(){
+ const played=!!store.run||store.endings.length>0;
+ return sound&&volume>0&&enabled()&&played&&outside()&&!(guide.open&&!document.hidden)&&ctx?.state==="running";
+}
+const ECHOES=[
+ // Mamá por el parlante del celular, como si lo hubieras dejado encendido en el bolsillo.
+ ()=>Interfono.murmur({voice:"mujer",line:"celular",dur:1.4+Math.random(),vol:.2,pan:.3,dist:.8,up:-.6}),
+ // La radio del puesto se abre sola: Ortega dice algo y corta.
+ ()=>{Interfono.play("squelch",.15,-.6,{dist:2.5});return Interfono.murmur({voice:"ortega",line:"radio",dur:1.1,vol:.22,pan:-.6,dist:2.5,at:.2});},
+ // Un solo timbre del teléfono rojo, lejos, detrás.
+ ()=>Interfono.play("telefono",.45,.6,{dur:1.1,dist:4}),
+ // El celular vibra contra la mesa: dos veces.
+ ()=>{Interfono.play("vibrar",.22,.2,{dur:.18,wet:false,dist:.7,up:-.5});return Interfono.play("vibrar",.22,.2,{dur:.18,wet:false,dist:.7,up:-.5,at:.33});},
+ // Tres golpes cortos y uno largo, del otro lado de una pared.
+ ()=>{[0,.32,.64].forEach(at=>Interfono.play("golpe",.25,.7,{dur:.25,rate:1.3,dist:5,muro:true,at}));return Interfono.play("golpe",.3,.7,{dur:.6,rate:.9,dist:5,muro:true,at:2});},
+ // Algo respira detrás de ti.
+ ()=>Interfono.breathe({count:1,vol:.1,pan:-.5,dist:1,behind:true}),
+ // Un susurro pegado a la oreja.
+ ()=>Interfono.murmur({voice:"susurro",dur:.9,vol:.22,pan:.9,dist:.3,behind:true,wet:false}),
+ // Una gota en un balde, en un cuarto que no ves.
+ ()=>Interfono.drop(.18,-.3,{dist:6,up:-1})
+];
+function startEchoes(){
+ clearTimeout(echoTimer);
+ const progress=Math.min(1,((store.run?.night||2)-1)/2+(store.run?.slot||0)/24);
+ const wait=(55000-30000*progress)+Math.random()*45000;
+ echoTimer=setTimeout(()=>{
+  if(echoReady())ECHOES[Math.floor(Math.random()*ECHOES.length)]();
+  if(outside())startEchoes();
+ },wait);
+}
+function stopEchoes(){clearTimeout(echoTimer);echoTimer=0;}
+function leaveGame(){
+ pauseScene();events.stop();Interfono.silence();Interfono.weather(false);stopDrone();
+ startEchoes();
 }
 function ambience(){
  if(!ctx)return;
@@ -380,8 +421,8 @@ function resumeScene(){
  events.schedule(s,T.view(s));
 }
 document.addEventListener("visibilitychange",()=>{
- if(document.hidden){pauseScene();mix(0);cancelTest();}
- else{mix(volume);resumeScene();}
+ if(document.hidden){cancelTest();leaveGame();}
+ else if(s&&$("sTitle").hidden){stopEchoes();Interfono.weather(true);mix(volume);resumeScene();}
 });
 window.addEventListener("pagehide",pauseScene);
 window.addEventListener("pageshow",resumeScene);
@@ -802,8 +843,8 @@ function panelEnd(){
  }
 }
 function titleScreen(){
- // Fuera del juego no suena nada de la partida: ni aparatos, ni escenas, ni sustos pendientes.
- pauseScene();events.stop();Interfono.silence();
+ // Fuera del juego se apaga la partida (aparatos, escenas, lluvia), pero quedan los ecos.
+ leaveGame();
  show("sTitle");
  const r=store.run;
  $("continue").hidden=!r;
@@ -812,6 +853,7 @@ function titleScreen(){
  $("play").classList.toggle("ghost",!!r);
 }
 function enterRun(run){
+ stopEchoes();
  s=run;
  const starting=setSound(store.sound!==false);
  const waitingForAudio=!sound;
