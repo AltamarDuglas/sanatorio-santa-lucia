@@ -11,37 +11,77 @@ const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(store));}catch{}};
 let s=null;
 
 // ── Barras ──────────────────────────────────────────────
+// Cada indicador tiene carácter propio: un ánimo según su valor y un gesto en reposo.
+// Al decidir no desaparece nada: lo que baja se parte y lo que sube se alumbra.
 const ICONS={
  luz:'<path d="M12 2a7 7 0 0 0-4.6 12.3c.9.8 1.6 1.9 1.6 3.2V18h6v-.5c0-1.3.7-2.4 1.6-3.2A7 7 0 0 0 12 2Z"/><rect x="9" y="19" width="6" height="1.6"/><rect x="10" y="21.2" width="4" height="1.4"/>',
  nervios:'<path d="M12 21.5S2.5 15.8 2.5 8.8A5 5 0 0 1 12 6.1a5 5 0 0 1 9.5 2.7c0 7-9.5 12.7-9.5 12.7Z"/>',
  puertas:'<path d="M5 2h14v20H5Z"/><circle cx="15.5" cy="12.5" r="1.3" fill="#0d0e0d"/>',
  empresa:'<path d="M9 3h6v3h6v15H3V6h6Zm2 2v1h2V5Z"/>'
 };
+// Grietas por indicador, de la primera fisura a la rotura (se dibujan en orden).
+const CRACKS={
+ luz:["M12 3.5 10.6 7.2 13 9.4 11.2 12.6","M11.2 12.6 8.4 14.1 M13 9.4 16 10.6","M10.6 7.2 7.2 6.4 M11.2 12.6 12.4 16.8"],
+ nervios:["M12 6.6 10.4 10 13.4 12.4 11.2 16","M11.2 16 12.6 20.6 M13.4 12.4 17 11","M10.4 10 6.2 9.4 M17 11 19.4 8"],
+ puertas:["M12 2.4 10.8 7 13.2 10.2 11.6 15","M11.6 15 12.8 21.6 M13.2 10.2 17.6 9","M10.8 7 6 5.4 M11.6 15 6.4 17.6"],
+ empresa:["M12 6.4 11 10.2 13.2 13 11.8 17","M11.8 17 12.6 20.8 M13.2 13 18.4 11.6","M11 10.2 5.6 9.4 M18.4 11.6 20.6 15"]
+};
 const LABEL={luz:"Luz",nervios:"Nervios",puertas:"Puertas",empresa:"Empresa"};
+// Ánimo en cinco tramos: 0–15, 16–35, 36–64, 65–84, 85–100.
+const MOODS={
+ luz:["Apagón","Parpadea","Estable","Zumba","Sobrecarga"],
+ nervios:["Dormido","Adormilado","Templado","Acelerado","Pánico"],
+ puertas:["Abiertas","Entornadas","Aseguradas","Trancadas","Encerrado"],
+ empresa:["Despedido","Avisado","Tolerado","Bien visto","Sin salida"]
+};
+const band=v=>v<=15?0:v<=35?1:v<65?2:v<85?3:4;
 $("meters").innerHTML=T.METERS.map(k=>
  `<div class="meter" data-k="${k}" role="meter" aria-label="${LABEL[k]}" aria-valuemin="0" aria-valuemax="100">
   <span class="dot"></span>
-  <div class="icon"><svg viewBox="0 0 24 24" class="base">${ICONS[k]}</svg><svg viewBox="0 0 24 24" class="fill">${ICONS[k]}</svg></div>
-  <small>${LABEL[k]}</small></div>`).join("");
+  <div class="icon">
+   <span class="halo" aria-hidden="true"></span>
+   <svg viewBox="0 0 24 24" class="base">${ICONS[k]}</svg>
+   <svg viewBox="0 0 24 24" class="fill">${ICONS[k]}</svg>
+   <svg viewBox="0 0 24 24" class="crack" fill="none">${CRACKS[k].map((d,i)=>`<path pathLength="1" class="c${i+1}" d="${d}"/>`).join("")}</svg>
+   <span class="shard l" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[k]}</svg></span>
+   <span class="shard r" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[k]}</svg></span>
+   <span class="rays" aria-hidden="true"></span>
+  </div>
+  <small>${LABEL[k]}</small>
+  <em class="mood"></em></div>`).join("");
 const meterEl=k=>document.querySelector(`.meter[data-k="${k}"]`);
 
 function drawMeters(prev){
  for(const k of T.METERS){
-  const el=meterEl(k),v=s.m[k];
+  const el=meterEl(k),v=s.m[k],b=band(v),mood=MOODS[k][b];
   el.style.setProperty("--v",v/100);
   el.setAttribute("aria-valuenow",v);
+  el.setAttribute("aria-valuetext",mood);
+  el.dataset.band=b;
+  // Fisuras que se quedan: cuanto más cerca del 0, más partido.
+  el.dataset.cracks=v<=15?3:v<=25?2:v<=35?1:0;
   el.classList.toggle("edge",v<=15||v>=85);
-  if(prev&&prev[k]!==v){el.classList.remove("up","down");void el.offsetWidth;el.classList.add(v>prev[k]?"up":"down");}
+  const m=el.querySelector(".mood");
+  if(m.textContent!==mood){m.textContent=mood;if(prev){m.classList.remove("swap");void m.offsetWidth;m.classList.add("swap");}}
+  if(prev&&prev[k]!==v){
+   const d=v-prev[k];
+   el.style.setProperty("--hit",Math.min(1,Math.abs(d)/20).toFixed(2));
+   el.classList.remove("up","down","lit","split");void el.offsetWidth;
+   el.classList.add(d>0?"up":"down",d>0?"lit":"split");
+   clearTimeout(el._react);el._react=setTimeout(()=>el.classList.remove("lit","split"),1400);
+  }
  }
  document.body.classList.toggle("dark",s.m.luz<=25);
  document.body.classList.toggle("panic",s.m.nervios>=75);
  document.body.classList.toggle("numb",s.m.nervios<=20);
 }
+// Al inclinar la carta, los indicadores afectados se estremecen; no se dice hacia dónde.
 function preview(side){
  const o=side&&s?.phase==="card"?T.view(s)[side]:null;
  for(const k of T.METERS){
-  const d=Math.abs(o?.fx?.[k]||0),dot=meterEl(k).querySelector(".dot");
-  dot.className="dot"+(d?d>=14?" big":" small":"");
+  const d=Math.abs(o?.fx?.[k]||0),el=meterEl(k);
+  el.querySelector(".dot").className="dot"+(d?d>=14?" big":" small":"");
+  el.dataset.omen=d?d>=14?"big":"small":"";
  }
 }
 
@@ -175,7 +215,7 @@ function syncFullscreen(){
  $("fullHint").textContent="Usa Esc o el gesto de salida del navegador para salir de pantalla completa.";
 }
 async function fullscreen(){
- try{await document.documentElement.requestFullscreen();}
+ try{await document.documentElement.requestFullscreen({navigationUI:"hide"});}
  catch{
   $("fullHint").hidden=false;
   $("fullHint").textContent="Tu navegador no permitió la pantalla completa. Puedes seguir jugando.";
@@ -190,7 +230,7 @@ const needFull=()=>canFull()&&!document.fullscreenElement&&!browserFull();
 const playing=()=>!!s&&(!$("sGame").hidden||!$("sPanel").hidden);
 async function enterFull(){
  if(!needFull())return true;
- try{await document.documentElement.requestFullscreen();return true;}catch{return false;}
+ try{await document.documentElement.requestFullscreen({navigationUI:"hide"});return true;}catch{return false;}
 }
 function fullGate(){
  if(!playing()||!needFull()||$("gate").open)return;
@@ -261,8 +301,9 @@ function stopDrone(){if(drone){drone.o1.stop();drone.o2.stop();drone=null;}}
 // ── Lo que se queda sonando ─────────────────────────────
 // Al salir del juego (al título, a otra pestaña, minimizado) la lluvia y el zumbido se apagan,
 // pero el sanatorio no te suelta: cada tanto, sin aviso, suena algo de la partida. Bajito, lejos,
-// sin texto ni imagen que lo explique: uno cada 5 a 15 segundos. Solo con sustos activados.
-let echoTimer=0;
+// sin texto ni imagen que lo explique. Cada vez tarda más (5–15 s, 10–20, 20–40, 40–60) y, al
+// llegar al minuto, calla del todo hasta que vuelvas a jugar. Solo con sustos activados.
+let echoTimer=0,echoStep=0;
 const outside=()=>document.hidden||(!$("sGame").hidden||!$("sPanel").hidden?false:true);
 function echoReady(){
  const played=!!store.run||store.endings.length>0;
@@ -286,19 +327,28 @@ const ECHOES=[
  // Una gota en un balde, en un cuarto que no ves.
  ()=>Interfono.drop(.18,-.3,{dist:6,up:-1})
 ];
+// Ventana de espera (en segundos) de cada eco: la primera 5–15, luego 10–20, 20–40, 40–60.
+function echoWindow(n){
+ if(n===0)return [5,15];
+ const lo=10*2**(n-1);
+ return lo>=60?null:[lo,Math.min(60,lo*2)];
+}
 function startEchoes(){
- clearTimeout(echoTimer);
- // Cada 5 a 15 segundos, al azar.
- const wait=5000+Math.random()*10000;
+ clearTimeout(echoTimer);echoTimer=0;
+ const w=echoWindow(echoStep);
+ if(!w)return; // ya pasó el minuto: el sanatorio se calla
+ const wait=(w[0]+Math.random()*(w[1]-w[0]))*1000;
  echoTimer=setTimeout(()=>{
+  echoTimer=0;echoStep++;
   if(echoReady())ECHOES[Math.floor(Math.random()*ECHOES.length)]();
   if(outside())startEchoes();
  },wait);
 }
-function stopEchoes(){clearTimeout(echoTimer);echoTimer=0;}
+function stopEchoes(){clearTimeout(echoTimer);echoTimer=0;echoStep=0;}
 function leaveGame(){
  pauseScene();events.stop();Interfono.silence();Interfono.weather(false);stopDrone();
- startEchoes();
+ // Si ya estaban sonando (p. ej. del título a otra pestaña) siguen su cuenta; no empiezan de nuevo.
+ if(!echoTimer)startEchoes();
 }
 function ambience(){
  if(!ctx)return;

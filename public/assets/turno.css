@@ -3,12 +3,13 @@
  --bg:#0d0e0d;--paper:#171916;--edge:#3b4137;--ink:#ece7dc;--muted:#a9ab9f;
  --red:#fa5146;--red-dim:#7d2a24;--bone:#e9e2cc;
  --luz:#f3d27a;--nervios:#f06a5a;--puertas:#9fc0a8;--empresa:#c9b38f;
+ --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
  --mono:"Cascadia Mono",Consolas,monospace;--serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#232720,var(--bg) 62%);font:16px/1.45 var(--sans);overflow-x:hidden;transition:background .8s}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#232720,var(--bg) 62%);font:16px/1.45 var(--sans);overflow-x:hidden;transition:background .8s;padding:0 var(--sar) 0 var(--sal)}
 body::before{content:"";position:fixed;inset:0;background:url(grano.png);opacity:.32;pointer-events:none;z-index:5;mix-blend-mode:screen}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 160px 40px #000;transition:box-shadow .8s}
 body.panic::after{animation:pulse .78s ease-in-out infinite;box-shadow:inset 0 0 180px 60px #4a0b07}
@@ -26,7 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 }
 body:is([data-screen=sTitle],:not([data-screen])) #backdrop{opacity:1}
 .top,main{position:relative;width:min(980px,calc(100% - 36px));margin:auto;z-index:6}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #ddd6b82b}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(14px,calc(var(--sat) + 6px)) 0 14px;border-bottom:1px solid #ddd6b82b}
 .brand,.top nav,.volumeKeys,.top button,#testSound,.guideRow,.check,.scale{display:flex;align-items:center}
 .brand{gap:11px;font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bone)}
 .brand img{width:27px}
@@ -38,12 +39,12 @@ body:is([data-screen=sTitle],:not([data-screen])) #backdrop{opacity:1}
 #sound{position:relative}
 #sound[aria-pressed=true]{color:var(--puertas)}
 #sound[aria-pressed=false] i{position:absolute;width:22px;transform:rotate(48deg);border-top:2px solid var(--red);box-shadow:0 1px #0a0b0a}
-main{padding:0 0 24px}
+main{padding:0 0 calc(24px + var(--sab))}
 .screen{animation:fade .42s ease-out}
 @keyframes fade{from{opacity:0}}
 .title{
  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(14px,2.8vh,28px);
- min-height:calc(100svh - 98px);padding:clamp(70px,20vh,275px) 0 0;text-align:center;text-shadow:0 2px 9px #000
+ min-height:calc(100svh - 98px - var(--sat) - var(--sab));padding:clamp(70px,20vh,275px) 0 0;text-align:center;text-shadow:0 2px 9px #000
 }
 .title h1{display:flex;width:min(90%,750px);margin:0;filter:drop-shadow(0 4px 12px #000b)}
 .logo{display:block;width:100%}
@@ -64,10 +65,10 @@ main{padding:0 0 24px}
 .editor-link:hover{color:var(--ink)}
 @media(max-width:720px){
  .top,main{width:calc(100% - 26px)}
- .top{padding:9px 0}
+ .top{padding:max(9px,calc(var(--sat) + 4px)) 0 9px}
  .brand span{display:none}
  .top nav{gap:5px}
- .title{min-height:calc(100svh - 85px);gap:18px}
+ .title{min-height:calc(100svh - 85px - var(--sat) - var(--sab));gap:18px}
  .title h1{width:100%}
  .titlebtns{grid-template-columns:1fr;max-width:332px}
  .titlefoot{margin-top:18px;gap:10px}
@@ -88,27 +89,137 @@ main{padding:0 0 24px}
  .title h1{max-width:550px}
 }
 
-/* Barras */
-.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 6px 6px;border-bottom:1px solid var(--edge)}
-.meter{--v:.5;position:relative;display:grid;justify-items:center;gap:3px}
-.meter small{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.icon{position:relative;width:38px;height:38px}
-.icon svg{position:absolute;inset:0;width:100%;height:100%}
+/* Barras ─────────────────────────────────────────────
+   Cuatro placas de la garita, cada una con carácter:
+   la Luz parpadea o zumba, los Nervios laten, las Puertas crujen y la Empresa vigila.
+   Al decidir, lo que baja se parte (fisura + dos mitades que se separan) y lo que sube se alumbra. */
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 0 8px;border-bottom:1px solid var(--edge)}
+.meter{
+ --v:.5;--c:var(--bone);--hit:.5;--beat:1.1s;
+ position:relative;display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;
+ padding:9px 4px 7px;border:1px solid #ffffff14;border-top:2px solid color-mix(in srgb,var(--c) 45%,transparent);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--c) calc(var(--v) * 9%),#131612),#0e100e);
+ box-shadow:inset 0 1px #ffffff0a,0 4px 12px #0007;transition:background .7s,border-color .4s
+}
+.meter[data-k=luz]{--c:var(--luz)}
+.meter[data-k=nervios]{--c:var(--nervios)}
+.meter[data-k=puertas]{--c:var(--puertas)}
+.meter[data-k=empresa]{--c:var(--empresa)}
+.meter small{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mood{
+ max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ font:italic 12px/1.15 var(--serif);color:color-mix(in srgb,var(--c) 75%,var(--bone))
+}
+.mood.swap{animation:moodIn .6s ease-out}
+@keyframes moodIn{from{opacity:0;filter:blur(3px);transform:translateY(-3px)}}
+.meter[data-band="0"] .mood,.meter[data-band="4"] .mood{color:#fff1e2;text-shadow:0 0 8px var(--c)}
+
+.icon{position:relative;width:40px;height:40px;margin-bottom:3px}
+.icon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .icon .base{fill:#2a2d27}
-.icon .fill{clip-path:inset(calc((1 - var(--v)) * 100%) 0 0 0);transition:clip-path .7s cubic-bezier(.3,1.4,.5,1)}
-.meter[data-k=luz] .fill{fill:var(--luz)}
-.meter[data-k=nervios] .fill{fill:var(--nervios)}
-.meter[data-k=puertas] .fill{fill:var(--puertas)}
-.meter[data-k=empresa] .fill{fill:var(--empresa)}
-.meter.edge .icon{animation:warn 1s steps(2) infinite}
-@keyframes warn{50%{opacity:.45}}
+.icon .fill{fill:var(--c);clip-path:inset(calc((1 - var(--v)) * 100%) 0 0 0);transition:clip-path .7s cubic-bezier(.3,1.4,.5,1),filter .5s}
+/* Cuanto más alto, más arde: en los extremos superiores la placa alumbra sola. */
+.meter[data-band="3"] .fill{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
+.meter[data-band="4"] .fill{filter:brightness(1.25) drop-shadow(0 0 6px var(--c))}
+.halo{position:absolute;inset:-45%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent),transparent 62%);transition:opacity .6s}
+.meter[data-band="3"] .halo{opacity:.25}
+.meter[data-band="4"] .halo{opacity:.6}
+
+/* Fisuras que quedan: aparecen al bajar del 35, 25 y 15. */
+.crack path{stroke:#060706;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .55s ease-out}
+.crack{filter:drop-shadow(.4px .4px 0 #ffffff59)}
+.meter[data-cracks="1"] .c1,
+.meter[data-cracks="2"] :is(.c1,.c2),
+.meter[data-cracks="3"] :is(.c1,.c2,.c3){stroke-dashoffset:0}
+
+/* Romperse: el icono se abre en dos mitades por la grieta y vuelve a juntarse, marcado. */
+.shard{position:absolute;inset:0;opacity:0;pointer-events:none}
+.shard svg{fill:color-mix(in srgb,var(--c) 80%,#000)}
+.shard.l{clip-path:polygon(0 0,52% 0,45% 30%,56% 44%,47% 62%,53% 100%,0 100%)}
+.shard.r{clip-path:polygon(52% 0,100% 0,100% 100%,53% 100%,47% 62%,56% 44%,45% 30%)}
+.meter.split :is(.base,.fill){animation:hideWhole .9s steps(1) both}
+.meter.split .shard{opacity:1}
+.meter.split .shard.l{animation:shardL .9s cubic-bezier(.2,.8,.3,1) both}
+.meter.split .shard.r{animation:shardR .9s cubic-bezier(.2,.8,.3,1) both}
+.meter.split{animation:tileJolt .45s ease-out;border-color:#ffffff30}
+@keyframes hideWhole{0%{opacity:0}70%{opacity:1}}
+@keyframes shardL{0%{transform:none}25%{transform:translate(calc(var(--hit) * -6px - 2px),2px) rotate(calc(var(--hit) * -14deg - 4deg))}70%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes shardR{0%{transform:none}25%{transform:translate(calc(var(--hit) * 6px + 2px),-1px) rotate(calc(var(--hit) * 12deg + 3deg))}70%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes tileJolt{15%{transform:translateX(-3px)}35%{transform:translateX(2px)}60%{transform:translateX(-1px)}}
+
+/* Alumbrarse: destello, rayos y el relleno encendido por un momento. */
+.rays{
+ position:absolute;inset:-70%;pointer-events:none;opacity:0;border-radius:50%;
+ background:repeating-conic-gradient(from 8deg,color-mix(in srgb,var(--c) 85%,#fff) 0 5deg,transparent 5deg 30deg);
+ -webkit-mask:radial-gradient(circle,transparent 24%,#000 30%,transparent 68%);mask:radial-gradient(circle,transparent 24%,#000 30%,transparent 68%)
+}
+.meter.lit .rays{animation:rays 1.1s ease-out both}
+.meter.lit .halo{animation:haloFlash 1.2s ease-out}
+.meter.lit .fill{animation:fillFlash 1.2s ease-out}
+.meter.lit{animation:tileGlow 1.2s ease-out}
+@keyframes rays{0%{opacity:0;transform:scale(.5) rotate(0)}20%{opacity:calc(.45 + var(--hit) * .55)}100%{opacity:0;transform:scale(1.15) rotate(35deg)}}
+@keyframes haloFlash{20%{opacity:calc(.55 + var(--hit) * .45)}}
+@keyframes fillFlash{20%{filter:brightness(1.9) drop-shadow(0 0 9px var(--c))}}
+@keyframes tileGlow{20%{border-top-color:var(--c);box-shadow:inset 0 0 18px color-mix(in srgb,var(--c) 30%,transparent),0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}}
+
 .meter.up .icon{animation:bumpUp .6s}
 .meter.down .icon{animation:bumpDown .6s}
 @keyframes bumpUp{30%{transform:translateY(-4px) scale(1.12)}}
-@keyframes bumpDown{30%{transform:translateY(3px) scale(.88)}}
-.dot{position:absolute;top:-5px;width:0;height:0;border-radius:50%;background:var(--bone);transition:width .15s,height .15s,top .15s}
-.dot.small{width:6px;height:6px;top:-8px}
-.dot.big{width:11px;height:11px;top:-10px}
+@keyframes bumpDown{30%{transform:translateY(3px) scale(.9)}}
+
+/* Al borde de perder, la placa avisa por el marco. */
+.meter.edge{animation:warn 1.1s steps(2) infinite}
+@keyframes warn{50%{border-color:color-mix(in srgb,var(--c) 70%,transparent)}}
+.meter.edge.split{animation:tileJolt .45s ease-out}
+.meter.edge.lit{animation:tileGlow 1.2s ease-out}
+
+/* Presagio: al inclinar la carta, las placas afectadas se estremecen (sin decir hacia dónde). */
+.dot{position:absolute;top:-4px;left:50%;width:0;height:0;border-radius:50%;background:var(--bone);box-shadow:0 0 8px #fff8;transform:translateX(-50%);transition:width .15s,height .15s,top .15s;z-index:1}
+.dot.small{width:6px;height:6px;top:-4px}
+.dot.big{width:11px;height:11px;top:-6px}
+.meter[data-omen=small]{border-color:#ffffff2e}
+.meter[data-omen=big]{border-color:#ffffff4d}
+
+/* Carácter en reposo. */
+@media(prefers-reduced-motion:no-preference){
+ body:not(.calm) .meter :is(.base,.fill,.crack){transform-origin:50% 60%}
+ /* Luz: con poca corriente titila; con demasiada, zumba. */
+ body:not(.calm) .meter[data-k=luz]:is([data-band="0"],[data-band="1"]) .fill{animation:flicker 3.2s steps(1) infinite}
+ body:not(.calm) .meter[data-k=luz][data-band="4"] :is(.base,.fill,.crack){animation:buzz .12s linear infinite}
+ /* Nervios: el corazón late más rápido cuanto más alto. */
+ .meter[data-k=nervios][data-band="0"]{--beat:2.6s}
+ .meter[data-k=nervios][data-band="1"]{--beat:1.7s}
+ .meter[data-k=nervios][data-band="3"]{--beat:.7s}
+ .meter[data-k=nervios][data-band="4"]{--beat:.42s}
+ body:not(.calm) .meter[data-k=nervios] :is(.base,.fill,.crack){animation:beat var(--beat) ease-out infinite}
+ /* Puertas: abiertas, se mecen; trancadas, forcejean. */
+ body:not(.calm) .meter[data-k=puertas]:is([data-band="0"],[data-band="1"]) :is(.base,.fill,.crack){transform-origin:22% 50%;animation:sway 4s ease-in-out infinite}
+ body:not(.calm) .meter[data-k=puertas][data-band="4"] :is(.base,.fill,.crack){animation:rattle 2.4s ease-in-out infinite}
+ /* Empresa: en la cuerda floja se ladea; atado, un destello de oficina que no se apaga. */
+ body:not(.calm) .meter[data-k=empresa]:is([data-band="0"],[data-band="1"]) :is(.base,.fill,.crack){transform-origin:50% 100%;animation:lean 5s ease-in-out infinite}
+ body:not(.calm) .meter[data-k=empresa][data-band="4"] .halo{animation:watch 3s ease-in-out infinite}
+ body:not(.calm) .meter[data-omen=small] .icon{animation:omen .5s ease-in-out infinite}
+ body:not(.calm) .meter[data-omen=big] .icon{animation:omen .22s ease-in-out infinite}
+}
+@keyframes flicker{0%,100%{opacity:1}31%{opacity:.35}33%{opacity:1}71%{opacity:.5}72%{opacity:1}74%{opacity:.25}76%{opacity:1}}
+@keyframes buzz{25%{transform:translate(.5px,-.4px)}75%{transform:translate(-.5px,.4px)}}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.12)}28%{transform:scale(.98)}42%{transform:scale(1.06)}}
+@keyframes sway{50%{transform:perspective(60px) rotateY(-22deg)}}
+@keyframes rattle{0%,82%,100%{transform:none}85%{transform:translateX(-1.2px)}88%{transform:translateX(1.2px)}91%{transform:translateX(-.8px)}94%{transform:translateX(.6px)}}
+@keyframes lean{50%{transform:rotate(-5deg)}}
+@keyframes watch{50%{opacity:.25}}
+@keyframes omen{50%{transform:translateY(-1.5px) rotate(-2deg)}}
+
+@media(max-width:420px){
+ .meters{gap:4px}
+ .meter{padding:8px 2px 6px}
+ .mood{font-size:11px}
+ .meter small{font-size:9px;letter-spacing:.06em}
+}
+@media(max-height:700px) and (max-width:859px){
+ .meter{padding:6px 2px 4px;gap:1px}
+ .mood{font-size:10.5px}
+}
 
 .hud{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 2px;font:11px var(--mono);color:var(--muted)}
 .hud strong{font:700 20px var(--mono);color:var(--red);letter-spacing:.04em;text-shadow:0 0 12px #fa514655}
@@ -320,7 +431,7 @@ dialog::backdrop{background:#000c}
 }
 
 /* Preparación de la campaña, notas de prensa y expediente */
-dialog{max-height:92dvh;overscroll-behavior:contain;box-shadow:0 20px 80px #000b}
+dialog{max-height:calc(92dvh - var(--sat) - var(--sab));max-width:calc(100% - 20px - var(--sal) - var(--sar));overscroll-behavior:contain;box-shadow:0 20px 80px #000b}
 body:has(dialog[open]){overflow:hidden}
 dialog::backdrop{background:#050706dc;backdrop-filter:blur(6px)}
 .filehead h2{font-size:28px}
@@ -441,11 +552,11 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
 }
 @keyframes last-line{to{transform:scaleX(0);opacity:0}}
 #blackout[data-stage=return] .returnHint{
- position:absolute;bottom:13%;left:50%;transform:translateX(-50%);display:block;padding:14px 20px;
+ position:absolute;bottom:calc(13% + var(--sab));left:50%;transform:translateX(-50%);display:block;padding:14px 20px;
  border:1px solid #525650;font:14px var(--mono);white-space:nowrap;color:#c0c4be;animation:fade .9s ease-out
 }
 #backToDesk:focus-visible .returnHint{outline:2px solid #d3cba9;outline-offset:3px}
-.calm .art,.calm.panic::after,.calm .meter.edge .icon{animation:none}
+.calm .art,.calm.panic::after,.calm .meter.edge{animation:none}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
  #blackout[data-stage=off] .dead::after{display:none}

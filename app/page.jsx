@@ -3,6 +3,8 @@ import LegacyScripts from "@/components/LegacyScripts";
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  // Ocupa la pantalla entera, también bajo el notch o la cámara; el CSS respeta las zonas seguras.
+  viewportFit: "cover",
   themeColor: "#0d0e0d",
 };
 
@@ -62,7 +64,7 @@ function Guide() {
               <li><b>Puertas.</b> Evita dejar todo abierto o encerrarte.</li>
               <li><b>Empresa.</b> Ortega puede despedirte o hacerte fijo para siempre.</li>
             </ul>
-            <p>Al inclinar la carta verás puntos sobre los indicadores afectados. Un punto grande anuncia un cambio mayor. Las pruebas que guardes aparecen en el expediente.</p>
+            <p>Al inclinar la carta, los indicadores afectados se estremecen y muestran un punto; uno grande anuncia un cambio mayor. Al decidir, lo que baja se parte y lo que sube se alumbra. Cada placa dice cómo está. Las pruebas que guardes aparecen en el expediente.</p>
           </details>
         </div>
         <div className="calibration">
