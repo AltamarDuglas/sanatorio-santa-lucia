@@ -9,10 +9,10 @@
 const nights = [
  {n:1,name:"La reja",place:"Recepción",art:"intro-1",
   intro:"13 de noviembre. Te contrataron de celador por cinco noches en el Santa Lucía, un sanatorio cerrado hace años. Vas a estar solo. Antes de salir, mamá te puso en la mano un recibo viejo: «Ruta del amanecer · 30 pasajeros». Al dorso, con su letra: «Eran 31».",
-  dawn:"A las seis dejas las llaves en el buzón. Frente a la reja hay una buseta vieja con la franja roja de la de mamá. No la oíste llegar. En la última ventana, por dentro, alguien abrió un círculo en el vaho. A la altura de una niña."},
+  dawn:"A las seis dejas las llaves en el buzón. Frente a la reja espera una buseta vieja. El letrero dice «Ruta del amanecer», como el recibo de mamá. No la oíste llegar. En la última ventana alguien limpió el vaho por dentro. Muy abajo."},
  {n:2,name:"Treinta camas",place:"Pabellón de camas",art:"intro-2",
   intro:"Ortega te manda al pabellón: treinta camas de hierro en dos filas y un escritorio al fondo. En la pared cuelga un plano viejo con los números de cada cama. Lo miras una vez y algo no te cuadra. Todavía no sabes qué.",
-  dawn:"A las seis cuentas otra vez: treinta. La 04 tiene la sábana arrugada, como si alguien acabara de levantarse. Debajo hay un boleto de buseta con un dibujo a lápiz: una niña, un balde y una escalera que baja al agua."},
+  dawn:"A las seis cuentas otra vez: treinta. La 04 tiene la sábana arrugada, como si alguien acabara de levantarse. Debajo hay un boleto de buseta con un dibujo a lápiz: una figura pequeña, un balde y una escalera que baja al agua."},
  {n:3,name:"La caldera",place:"Sala de calderas",art:"intro-3",
   intro:"Reconoces la escalera del dibujo. Baja a la sala de calderas y, más abajo, a una puerta con un letrero torcido: «Sector B». En la pared hay una marca de estatura con dos iniciales. I. R.",
   dawn:"La bomba de agua arranca sola. En la rejilla queda una tira de papel carbón. A contraluz se leen dos palabras al revés: «Traslado cancelado»."},
@@ -56,9 +56,9 @@ card("g_cafe",{n:0,who:"Máquina de café",art:"g_cafe",snd:"cafetera",
  R:{l:"Botarla",fx:{nervios:2},r:"La echas al lavamanos. El agua no baja. Se queda quieta en el fondo, aunque el tubo está destapado."}}),
 
 card("g_camara",{n:0,who:"Cámara 3",art:"g_camara",snd:"relay",
- text:"La cámara 3 muestra tu escritorio desde atrás. En la silla que acabas de dejar hay alguien sentado.",
+ text:"La cámara 3 muestra tu escritorio desde atrás. Sobre tu silla hay una mancha oscura que no estaba. No se mueve con la estática.",
  L:{l:"Voltear despacio",fx:{nervios:18},r:"La silla está vacía. Todavía gira un poco. El asiento está mojado."},
- R:{l:"Apagar el monitor",fx:{luz:-8,nervios:2},r:"La pantalla se queda negra. Respiras.",late:{text:"En el reflejo del vidrio está tu cara. Y al lado, otra, mucho más abajo.",cue:"aliento"}}}),
+ R:{l:"Apagar el monitor",fx:{luz:-8,nervios:2},r:"La pantalla se queda negra. Respiras.",late:{text:"En el vidrio negro está tu reflejo. Y, a tu lado, una mancha más baja que no se va.",cue:"aliento"}}}),
 
 card("g_madre",{device:"telefono",n:0,who:"Mamá · línea interna",art:"g_madre",snd:"phone",
  text:"Mamá te llama a la línea interna. Oyes el agua del lavaplatos de su cocina. Entonces ves el cable del teléfono rojo: termina en dos hilos pelados sobre la mesa.",
@@ -77,7 +77,7 @@ card("g_portazos",{n:0,who:"Ala este",art:"g_portazos",snd:"portazo",
 
 card("g_sueldo",{device:"radio",n:0,who:"Ortega · radio",art:"g_sueldo",snd:"relay",
  text:"«La empresa cambió la forma de pago», dice Ortega. «¿Le sirven vales de comedor o quiere poner una queja?».",
- L:{l:"Los vales",fx:{empresa:6,nervios:-8},r:"El vale vence en noviembre del 86. Al respaldo alguien sumó treinta almuerzos y una sopa de niño que nadie reclamó."},
+ L:{l:"Los vales",fx:{empresa:6,nervios:-8},r:"El vale vence en noviembre del 86. Al respaldo alguien sumó treinta almuerzos y una sopa que nadie reclamó."},
  R:{l:"Quejarte",fx:{empresa:-14,nervios:-10},r:"«Llegó tarde. Usted ya se quejó de esto en septiembre del 86». Te lee la queja. Es tu letra."}}),
 
 card("g_silla",{n:0,who:"Pasillo",art:"g_silla",snd:"arrastre",
@@ -91,14 +91,14 @@ card("g_ascensor",{n:0,who:"Montacamas",art:"g_ascensor",snd:"ascensor",
  R:{l:"Mandarlo abajo",fx:{nervios:2,puertas:6},r:"Baja. Al minuto vuelve con una sábana doblada en el piso. Huele a río."}}),
 
 card("g_farola",{n:0,who:"Patio",art:"g_farola",snd:"chispas",
- text:"Se apaga el farol de la reja. Por la ventana ves un hueco en la lluvia, en medio del patio. Como si cayera sobre un paraguas que no ves.",
- L:{l:"Prender la luz de emergencia",fx:{luz:-10,nervios:-10},r:"El patio está vacío. Junto a la reja hay dos huellas hondas en el barro gris."},
- R:{l:"Quedarte a oscuras",fx:{nervios:6},r:"En todo el patio la lluvia suena igual. Menos en ese hueco: ahí suena sobre tela. Sigue ahí, de frente a la ventana."}}),
+ text:"Se apaga el farol de la reja. El patio queda negro. En el medio, la lluvia suena distinto, como si cayera sobre algo.",
+ L:{l:"Prender la luz de emergencia",fx:{luz:-10,nervios:-10},r:"La luz alcanza la puerta. Nada. Junto al umbral hay dos huellas hondas en el barro gris."},
+ R:{l:"Quedarte a oscuras",fx:{nervios:6},r:"No prendes nada. Lo que sea que está en el patio no se mueve. Tú tampoco."}}),
 
 card("g_canica",{n:0,who:"Escalera",art:"g_canica",snd:"metal",
  text:"Una canica baja rebotando por la escalera, cruza el piso y se detiene contra tu bota.",
  L:{l:"Devolverla rodando",fx:{nervios:-2},inc:{ines:1},r:"Al rato vuelve a bajar. Juegan así un buen rato. Es casi bonito, y eso es lo peor."},
- R:{l:"Guardártela",fx:{nervios:4,luz:4},r:"Arriba, alguien empieza a llorar muy bajito porque le falta una."}}),
+ R:{l:"Guardártela",fx:{nervios:4,luz:4},r:"Arriba, alguien empieza a llorar muy bajito."}}),
 
 card("g_sueno",{n:0,who:"Tus párpados",art:"g_sueno",snd:"breath",
  text:"Son casi las cuatro. Los párpados te pesan como si alguien los empujara con los pulgares.",
@@ -131,7 +131,7 @@ card("g_gato_bufa",{n:0,who:"Lázaro",art:"g_gato_bufa",snd:"bufido",if:s=>s.fla
  R:{l:"Abrir para ver",fx:{puertas:-15,nervios:16},r:"El pasillo está vacío. Lázaro sale corriendo. Cierras.",late:{text:"Miras el piso: huellas de pies descalzos, mojadas. Todas suben. Todas terminan en tus botas.",cue:"goteo"}}}),
 
 card("g_gato_monitor",{n:0,who:"Cámara 2",art:"g_gato_monitor",snd:"ronroneo",if:s=>!s.flags.gato,
- text:"En la cámara 2, un gato negro duerme sobre la cama 04. De vez en cuando ronronea hacia la almohada, como si alguien lo acariciara.",
+ text:"En la cámara 2, un gato negro duerme sobre la cama 04. Cada tanto se estira hacia la almohada, como si alguien lo acariciara.",
  L:{l:"Ir por él",fx:{nervios:2,puertas:-6},set:{gato:true},r:"Te sigue sin protestar. Su chapa dice LÁZARO · STA. LUCÍA · 1984. Será otro gato con el mismo nombre."},
  R:{l:"Dejarlo dormir",fx:{nervios:-10},r:"Cuando vuelves a mirar, ya no está. En la almohada queda la marca de una cabeza pequeña."}}),
 
@@ -157,7 +157,7 @@ card("n1_patrol",{n:1,beat:1,who:"Monitor",art:"n1_patrol",snd:"air",
  L:{l:"Bajar el brillo",fx:{luz:-3},r:"Ahora se lee la hora: 23:3… El último número tiembla. En la pantalla llueve más fuerte que afuera."},
  R:{l:"Mirar por la ventana",fx:{nervios:-2},r:"Afuera, la calle está a oscuras. En el monitor, dos faros alumbran la reja desde la calle."}}),
 
-card("n1_gato",{n:1,beat:2,who:"Lázaro",art:"n1_gato",snd:"air",
+card("n1_gato",{n:1,beat:2,who:"Gato negro",art:"n1_gato",snd:"air",
  text:"Un gato negro se mete por la reja y cruza el patio pegado al muro. Se sienta junto a un plato viejo, al lado de la puerta, y te mira por el vidrio.",
  L:{l:"Dejarlo afuera",fx:{nervios:-2},r:"Se acomoda bajo el alero. Cuando vuelves a mirar, el plato sigue ahí y el gato no."},
  R:{l:"Darle de comer",fx:{nervios:-5},set:{gato:true},r:"Le das medio sándwich. En el collar tiene una chapa: «Lázaro · Santa Lucía · 1984». Mientras come, no le quita los ojos al pasillo que tienes detrás."}}),
@@ -183,12 +183,12 @@ card("n1_desague",{n:1,beat:5,who:"Desagüe del patio",art:"n1_desague",snd:"wat
  R:{l:"Barrer con la escoba",fx:{luz:-2},r:"Abres un hueco en la rejilla y el agua empieza a correr. Dejas la escoba atravesada, por si acaso."}}),
 
 card("n1_zapato",{n:1,beat:6,who:"Escalón de la entrada",art:"n1_zapato",snd:"water",
- text:"El agua terminó de bajar. En el escalón quedó un zapato rojo de niña, con hebilla. Hace un rato no estaba. Por dentro dice, en pluma: «Inés · 04».",
+ text:"El agua terminó de bajar. En el escalón quedó un zapato rojo, chiquito, con hebilla. Hace un rato no estaba. Por dentro dice, en pluma: «Inés · 04».",
  L:{l:"Guardarlo en el cajón",fx:{nervios:2},add:["zapato"],inc:{ines:1},r:"Lo envuelves en un trapo y cierras el cajón. Te sientas. Silencio.",late:{text:"Dentro del cajón, la hebilla golpea la madera. Una sola vez.",cue:"hebilla"}},
  R:{l:"Dejarlo en el escalón",fx:{},r:"Lo apartas del paso y cierras la puerta. Desde adentro lo oyes gotear un buen rato."}}),
 
 card("n1_celular",{n:1,chain:true,free:true,device:"celular",who:"Mamá · nota de voz",art:"n1_celular",snd:"tape",
- text:"«Mi amor, una niña tocaba el vidrio de la buseta con la hebilla del zapato. Tres cortitos y uno largo. Se bajó por el otro zapato. Me dijeron que se iba en otro carro y yo arranqué. Si oyes esos golpes, contesta igual». El celular se apaga solo.",
+ text:"«Mi amor, alguien tocaba el vidrio de la buseta con la hebilla de un zapato. Tres cortitos y uno largo. Se bajó por el otro zapato. Me dijeron que se iba en otro carro y yo arranqué. Si oyes esos golpes, contesta igual». El celular se apaga solo.",
  L:{l:"Contestar en el vidrio",fx:{nervios:5},set:{clave:true},inc:{ines:1},r:"Golpeas el vidrio: tres cortos, uno largo. Nada. Entonces, debajo del escritorio, algo metálico contesta. Tres cortos. El largo no llega."},
  R:{l:"Guardar el celular",fx:{nervios:-4},r:"Lo guardas en el bolsillo. Al rato vibra contra tu pecho: tres cortos, uno largo. Está apagado."}}),
 
@@ -204,7 +204,7 @@ card("n1_8",{device:"telefono",n:1,beat:8,who:"Teléfono rojo",art:"n1_8",snd:"p
 
 // Acertijo: Inés solo habla con quien sepa su cama (lo dicen el papel de la reja y el zapato).
 card("n1_ines",{device:"telefono",n:1,chain:true,free:true,who:"Teléfono rojo",art:"n1_ines",snd:"tape",puzzle:"cama",
- text:s=>"Agua corriendo. Después, una niña, muy bajito: «¿Recepción? Soy Inés. Mi papá dice que no le hable a nadie que no sepa mi cama. Márquela, porfa»."+(s.items.includes("zapato")?" En tu cajón, la hebilla golpea la madera.":""),
+ text:s=>"Agua corriendo. Después, una voz chiquita, muy bajito: «¿Recepción? Soy Inés. Mi papá dice que no le hable a nadie que no sepa mi cama. Márquela, porfa»."+(s.items.includes("zapato")?" En tu cajón, la hebilla golpea la madera.":""),
  L:s=>({l:"Marcar su cama",fx:{nervios:4},inc:{ines:1},set:{ines_hablo:true},
   r:s.items.includes("zapato")
    ?"«Esa es». Suelta el aire. «¿Y usted tiene mi zapato? Lo oigo sonar. Dígale a la señora de la buseta que ya voy. Me llamo Inés Ruiz»."
@@ -223,7 +223,7 @@ card("n1_quiet",{n:1,beat:9,who:"Recepción",art:"n1_quiet",snd:"air",
 card("n1_registro",{n:1,beat:10,who:"Libro de rondas",art:"n1_registro",snd:"paper",
  text:s=>s.flags.cotejo
   ?"Toca cerrar el libro. Te acuerdas de la nota de V. y levantas el papel carbón de la última hoja. Debajo hay una copia vieja: «Traslado 31 · Inés Ruiz · Cama 04». Donde va la firma de quien la recibió, nada."
-  :s.flags.ines_hablo?"Toca cerrar el libro. Queda una línea. Todavía oyes a la niña pidiéndote que marques su cama."
+  :s.flags.ines_hablo?"Toca cerrar el libro. Queda una línea. Todavía oyes esa vocecita pidiéndote que marques su cama."
   :"Toca cerrar el libro de rondas. Queda una línea para lo más importante de la noche.",
  L:s=>s.flags.cotejo
   ?{l:"Guardar la copia",fx:{empresa:-4,nervios:2},add:["copia"],r:"La doblas y la escondes en la bota, junto a la nota. Si desaparece el original, queda esto."}
@@ -250,9 +250,9 @@ card("n2_4",{n:2,beat:4,who:"Pabellón de camas",art:"n2_4",snd:"pasos",puzzle:"
  R:{l:"Anotar treinta",fx:{empresa:10,nervios:10},r:"Anotas treinta, como dijo Ortega. Apagas la linterna.",late:{text:"Al fondo, en lo oscuro, una cama cruje. Como alguien que se da la vuelta.",cue:"colchon"}}}),
 
 card("n2_sabana",{n:2,chain:true,who:"Cama 04",art:"n2_sabana",snd:"water",
- text:"La cama que no está en el plano es la 04. La sábana está estirada y fría. Debajo hay una mancha de agua con forma de niña dormida y una pulsera de plástico.",
- L:{l:"Guardar la pulsera",fx:{nervios:4},add:["pulsera"],inc:{ines:1},r:"Dice INÉS RUIZ · SECTOR B · CAMA 04. Está fría como agua de pozo. Te alejas de la cama.",late:{text:"Detrás de ti, el colchón de la 04 cede. Como cuando alguien se sienta.",cue:"colchon"}},
- R:{l:"Volver a tapar la cama",fx:{nervios:-9},r:"Estiras la sábana. Cuando vuelves a mirar, la mancha tiene huellas pequeñas que se alejan hacia la escalera."}}),
+ text:"La cama que no está en el plano es la 04. Está hecha, con la sábana estirada y fría. Debajo se adivina algo pequeño.",
+ L:{l:"Levantar la sábana",fx:{nervios:4},add:["pulsera"],inc:{ines:1},r:"Una mancha húmeda que no llega a la mitad del colchón, y una pulsera de plástico: INÉS RUIZ · SECTOR B · CAMA 04. Te la guardas.",late:{text:"Detrás de ti, el colchón de la 04 cede. Como cuando alguien se sienta.",cue:"colchon"}},
+ R:{l:"No tocarla",fx:{nervios:-9},r:"La dejas como está. Cuando vuelves a mirar, hay huellas pequeñas y húmedas que se alejan hacia la escalera."}}),
 
 // Los pasos suenan a un lado (s.lado). Sin sonido, el texto da la pista.
 card("n2_8",{n:2,beat:8,who:"Pabellón a oscuras",art:"n2_8",snd:"air",lado:true,
@@ -265,9 +265,9 @@ card("n2_8",{n:2,beat:8,who:"Pabellón a oscuras",art:"n2_8",snd:"air",lado:true
   :{l:"Derecha",fx:{nervios:14},r:"Alumbras a la derecha: nada. Los pasos se callan. Cuentas hasta diez.",late:{text:"El último paso suena a tu izquierda. Pegado a tu bota.",cue:"paso"}}}),
 
 card("n2_11",{n:2,beat:11,who:"Pizarra de turnos",art:"n2_11",snd:"paper",
- text:"Antes de salir miras la pizarra de turnos. Al llegar estaba borrada. Ahora, con tiza azul, alguien escribió tu nombre y, al lado, la fecha de alta: NUNCA.",
+ text:"Antes de salir miras la pizarra de turnos. Al llegar estaba borrada. Ahora, con tiza, alguien escribió tu nombre y pasó la mano encima. Debajo: ALTA: NUNCA.",
  L:{l:"Borrarlo",fx:{nervios:-10},r:"La pizarra queda limpia. La tiza cae al piso y rueda sola hasta la escalera."},
- R:{l:"Corregir: «Alta 06:00»",fx:{nervios:-14,empresa:-5},add:["tiza"],inc:{ines:1},r:"Escribes «ALTA: 06:00» y te guardas la tiza. Está mojada.",late:{text:"Cuando vuelves a mirar, debajo hay otra línea, con letra de niña: «¿Y yo?».",cue:"tiza"}}}),
+ R:{l:"Corregir: «Alta 06:00»",fx:{nervios:-14,empresa:-5},add:["tiza"],inc:{ines:1},r:"Escribes «ALTA: 06:00» y te guardas la tiza. Está mojada.",late:{text:"Cuando vuelves a mirar, debajo hay otra línea, en letras grandes y torcidas: «¿Y yo?».",cue:"tiza"}}}),
 
 card("n2_cama",{n:2,w:2,who:"Cama de hierro",art:"n2_cama",snd:"ruedas",
  text:"Una cama de hierro rueda sola por el pasillo. Chirría una vez por cada vuelta. Viene hacia ti.",
@@ -294,15 +294,15 @@ card("n2_gotera",{n:2,w:2,who:"Techo",art:"n2_gotera",snd:"goteo",
  L:{l:"Mover el libro",fx:{empresa:5},r:"La gotera se mueve contigo. Medio metro. Otro medio metro."},
  R:{l:"Subir a mirar",fx:{nervios:16},r:"Arriba, el piso está seco. Solo hay dos huellas pequeñas de pies descalzos sobre la mancha. Bajas y te sientas.",late:{text:"Una gota tibia te cae en la nuca.",cue:"gota"}}}),
 
-card("n2_carrito",{n:2,w:2,who:"Carrito de medicinas",art:"n2_carrito",snd:"ruedas",
- text:"En medio del pasillo hay un carrito de medicinas. Al llegar no estaba. Tiene treinta y un vasitos de papel con números de cama. El 04 tiene una nota: «Para el celador».",
+card("n2_carrito",{n:2,w:2,who:"Pasillo",art:"n2_carrito",snd:"ruedas",
+ text:"Por el pasillo pasa un carrito de medicinas: ruedas, frascos que tintinean. Te asomas. No hay nada. En tu escritorio quedó un vasito de papel con una pastilla. Dice 04.",
  L:{l:"Tomarte la pastilla",fx:{nervios:-26,luz:-5},r:"Sabe a óxido. Todo se calma. Demasiado. Por un rato no oyes ni la lluvia."},
- R:{l:"Devolver el carrito",fx:{nervios:6},set:{remedios:true},r:"Lo empujas hasta la enfermería. Las ruedas no suenan. Cuando lo sueltas, empiezan a chirriar solas, alejándose."}}),
+ R:{l:"Botarla",fx:{nervios:6},set:{remedios:true},r:"La botas en la caneca. Al fondo del pasillo, las ruedas vuelven a chirriar, alejándose."}}),
 
-card("n2_relevo_monja",{n:2,who:"Enfermería",art:"n2_relevo_monja",snd:"paper",if:s=>s.flags.remedios,
- text:"El vasito 04 está otra vez en tu escritorio, con la pastilla. Debajo, una nota con letra redonda de monja: «¿Quiere dejar de verlas o quiere entenderlas?».",
+card("n2_relevo_monja",{n:2,who:"Escritorio del pabellón",art:"n2_relevo_monja",snd:"paper",if:s=>s.flags.remedios,
+ text:"El vasito 04 está otra vez en tu escritorio, con la pastilla. Debajo, una nota con letra redonda: «¿Quiere dejar de verlas o quiere entenderlas?».",
  L:{l:"Dejar de verlas",fx:{nervios:-22,empresa:6},r:"Te la tomas. Cuando cuentas otra vez, son treinta camas exactas. Qué alivio. Qué raro."},
- R:{l:"Entenderlas",fx:{nervios:8},inc:{ines:1},r:"Le das la vuelta a la nota: «La niña no quiere asustarlo. Quiere que alguien la anote bien»."}}),
+ R:{l:"Entenderlas",fx:{nervios:8},inc:{ines:1},r:"Le das la vuelta a la nota: «No quiere asustarlo. Quiere que alguien la anote bien»."}}),
 
 // ── Noche 3 · La caldera ───────────────────────────────
 card("n3_0",{device:"radio",n:3,beat:0,who:"Ortega · radio",art:"n3_0",snd:"relay",
@@ -312,7 +312,7 @@ card("n3_0",{device:"radio",n:3,beat:0,who:"Ortega · radio",art:"n3_0",snd:"rel
 
 card("n3_4",{n:3,beat:4,who:"Generador",art:"n3_4",snd:"drag",
  text:"El generador tose. En el manómetro la aguja no marca presión: marca nombres. Avanza despacio por la esfera y se detiene en el tuyo.",
- L:{l:"Dar a la manivela",fx:{luz:20,nervios:6},r:"La aguja salta al siguiente nombre. Es el de Vera. Luego otro. Luego otro. Al final de la esfera no hay número: hay un dibujo de una niña."},
+ L:{l:"Dar a la manivela",fx:{luz:20,nervios:6},r:"La aguja salta al siguiente nombre. Es el de Vera. Luego otro. Luego otro. Al final de la esfera no hay número: hay un dibujo a lápiz, muy pequeño."},
  R:{l:"Apagarlo un rato",fx:{luz:-24,nervios:-12},r:"En el silencio repentino oyes respirar las tuberías. Se acompasan con tu respiración. Luego te adelantan."}}),
 
 card("n3_8",{n:3,beat:8,who:"El celador",art:"n3_8",snd:"water",
@@ -327,7 +327,7 @@ card("n3_cubo",{n:3,chain:true,who:"El celador",art:"n3_cubo",snd:"water",
 
 card("n3_11",{n:3,beat:11,who:"Puerta del sótano",art:"n3_11",snd:"breath",
  text:"La puerta del sótano está entornada un dedo. Del hueco sale aire húmedo y una canción de cuna tarareada debajo del agua.",
- L:{l:"Cerrarla con llave",fx:{puertas:15,nervios:-9},r:"La canción se corta en seco, como una niña a la que han mandado a callar."},
+ L:{l:"Cerrarla con llave",fx:{puertas:15,nervios:-9},r:"La canción se corta en seco, como alguien a quien mandaron a callar."},
  R:{l:"Tararear con ella",fx:{nervios:-12,puertas:-10},inc:{ines:1},r:"Se detiene un segundo. Luego sigue, más contenta. Y más cerca de la puerta."}}),
 
 card("n3_rata",{n:3,who:"Rata",art:"n3_rata",snd:"drag",
@@ -337,7 +337,7 @@ card("n3_rata",{n:3,who:"Rata",art:"n3_rata",snd:"drag",
 
 card("n3_golpes",{n:3,who:"Tuberías",art:"n3_golpes",snd:"knock",
  text:"Por las tuberías llegan golpes: tres rápidos y uno lento. Otra vez. Otra vez. Alguien está llamando.",
- L:{l:"Responder igual",fx:{nervios:2},inc:{ines:1},r:"Silencio. Luego tres rápidos, uno lento y una risa de niña que recorre toda la instalación."},
+ L:{l:"Responder igual",fx:{nervios:2},inc:{ines:1},r:"Silencio. Luego tres rápidos, uno lento y una risa chiquita que recorre toda la instalación."},
  R:{l:"Aislar la tubería",fx:{puertas:10,luz:-5},r:"Los golpes se trasladan a otra tubería. Y luego a la pared. Y luego a tu silla."}}),
 
 card("n3_visita",{device:"radio",n:3,w:2,who:"Ortega · radio",art:"n3_visita",snd:"relay",
@@ -461,11 +461,17 @@ const cameraShots={
  celular:["n1-celular","n1-celular-l","n1-celular-r"],
  copia:["n1-copia"],
  buseta:["dawn-1","n1-buseta"],
- recepcion:["intro-1","relevo-r","n1-0-r","n1-quiet-l","g-sueno","g-sueno-r","g-nada","n5-sillas"],
+ recepcion:["intro-1","relevo-r","n1-0-r","n1-quiet-l","g-sueno","g-sueno-r","g-nada","n5-sillas","g-camara-l"],
  radio:["relevo","relevo-l","n1-0","n1-0-l","n1-clip-r","n2-0","n2-radio","n2-vera-r","g-sueldo","n3-0","n4-0","n4-mentira","n5-ortega"],
- monitor:["n1-patrol","n1-patrol-l","n1-quiet","g-camara","g-ronda-r","g-nada-l"],
+ monitor:["n1-patrol","n1-patrol-l","n1-quiet","g-nada-l"],
+ "monitor-escritorio":["g-camara"],
+ "monitor-negro":["g-camara-r"],
+ "monitor-pasillo":["g-ronda-r"],
+ "monitor-gato":["g-gato-monitor"],
+ "monitor-almohada":["g-gato-monitor-r"],
  gato:["n1-gato","n1-gato-l","n1-gato-r","g-gato-monitor-l"],
- ventana:["n1-patrol-r","n1-clip","n1-clip-l","n1-4-r","g-farola","g-farola-r"],
+ ventana:["n1-patrol-r","n1-clip","n1-clip-l","n1-4-r"],
+ "ventana-oscura":["g-farola","g-farola-r"],
  "reja-papel":["n1-4"],
  "reja-cerca":["n1-reja","n1-reja-r"],
  "puerta-patio":["n1-quiet-r","g-farola-l"],
@@ -485,17 +491,19 @@ const cameraShots={
  "tablero-electrico":["g-cuadro"],
  taquillas:["n4-relevos"],
  "nota-vera":["n2-vera"],
- pabellon:["intro-2","n2-4","n2-8","n2-8-mal","n2-relevo-monja-l","g-sueno-l"],
- "cama-04":["dawn-2","n2-4-l","n2-radio-l"],
- "cama-04-gato":["n2-4-r"],
- pulsera:["n2-sabana","n2-sabana-l"],
- escalera:["n2-sabana-r","n2-gotera-r","g-voz","g-canica-l"],
- "escalera-sector-b":["n2-8-ok","n3-11","n3-8","n5-4","n5-8"],
- pizarra:["n2-11"],
+ pabellon:["intro-2","n2-4","n2-carrito-l","n2-relevo-monja","n2-relevo-monja-l","g-sueno-l"],
+ "pabellon-oscuro":["n2-8","n2-8-mal","n2-4-r"],
+ "cama-04":["dawn-2","n2-sabana","n2-radio-l"],
+ pulsera:["n2-sabana-l"],
+ escalera:["n2-sabana-r","n2-8-ok","n2-gotera-r","g-voz","g-canica-l"],
+ "escalera-sector-b":["n3-11","n3-8","n5-4","n5-8"],
+ "pizarra-nunca":["n2-11"],
+ pizarra:["n2-11-l"],
+ "pizarra-0600":["n2-11-r"],
  "cama-pasillo":["n2-cama","n2-tubos-r"],
  fluorescentes:["n2-tubos"],
  gotera:["n2-gotera"],
- "vaso-agua":["g-cafe","n2-carrito-l","n2-relevo-monja"],
+ "vaso-agua":["g-cafe"],
  lavamanos:["g-cafe-r"],
  "silla-pasillo":["g-silla","g-ronda-l"],
  canica:["g-canica"],

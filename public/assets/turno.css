@@ -402,7 +402,7 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
 /* Interferencias breves. No sustituyen las opciones de la carta. */
 #disturbance{
  position:absolute;inset:0;pointer-events:none;background:#050906 center/cover no-repeat;
- color:#e0f2d8;letter-spacing:.13em;text-shadow:1px 0 #910a13,-1px 0 #8bf4d2;
+ color:#e0f2d8;letter-spacing:.13em;text-shadow:1px 0 #000,-1px 0 #ffffff55;
  font:600 15px var(--mono);text-align:right;padding:12% 8%;filter:brightness(var(--brightness,1))
 }
 #disturbance::after{
@@ -426,47 +426,13 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
 @keyframes slam{0%{transform:translateX(-7px);opacity:.3}14%{transform:translateX(3px)}30%,68%{opacity:1}100%{opacity:0}}
 @keyframes extension{0%,100%{opacity:0}20%,80%{opacity:1}}
 
-/* La avería arranca en el cristal y termina en un apagón del juego. */
+/* El celular se apaga: negro y una última línea blanca. El daño sigue en #damage. */
 #blackout{
  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;
  padding:0;border:none;box-shadow:none;background:none;overflow:hidden
 }
 #blackout::backdrop{background:none;backdrop-filter:none}
 #backToDesk{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;outline:none;overflow:hidden;touch-action:manipulation}
-.lcd{
- position:absolute;left:var(--left);top:var(--top);width:var(--width);height:var(--height);overflow:hidden;
- border-radius:12% / 6%;background:#01020142
-}
-.lcd::before{
- content:"";position:absolute;top:57%;left:55%;transform:translate(-50%,-50%);height:1px;width:100%;
- background:#fff;box-shadow:0 0 4px 1px #e1fffa,0 1px #b74074;
- animation:hairline 1.28s ease-in both
-}
-@keyframes hairline{
- from{width:3%;opacity:.35}
- 30%{width:13%}
- 66%{width:41%}
- to{width:112%;opacity:1}
-}
-#blackout[data-stage=fracture] .lcd{background:#020504e0}
-#blackout[data-stage=fracture] .lcd::before{height:3px}
-.lcd canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:none}
-#blackout[data-stage=fracture] .lcd canvas{display:block;animation:bleed 1.24s steps(12,end) both}
-@keyframes bleed{
- 0%{clip-path:inset(55% 0 41%)}
- 50%{clip-path:polygon(0 55%,22% 55%,22% 0,24% 0,24% 49%,68% 49%,68% 14%,79% 14%,79% 55%,100% 55%,100% 60%,81% 60%,81% 100%,57% 100%,57% 63%,0 63%)}
- 100%{clip-path:inset(0)}
-}
-#blackout[data-stage=broken] .lcd{
- animation:spread .25s steps(5) both;border-radius:0;background:#030604
-}
-#blackout[data-stage=broken] .lcd canvas{display:block}
-#blackout[data-stage=broken] .lcd::after{
- content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 63% 54%,#010303 10%,transparent 50%),linear-gradient(89deg,#050708 19%,#03110e63 19% 32%,#310a2466 32% 33%,#080f0e80 33% 62%,#010202 62% 87%,#160e10bb 87%);
- animation:power-cut .65s ease-in both
-}
-@keyframes spread{to{left:0;top:0;width:100%;height:100%}}
-@keyframes power-cut{from{opacity:.2}to{opacity:1;box-shadow:inset 0 0 25vh 20vh black}}
 .dead,.returnHint{display:none}
 #blackout:is([data-stage=off],[data-stage=return]) .dead{display:block;position:absolute;inset:0;background:#000}
 #blackout[data-stage=off] .dead::after{
@@ -482,8 +448,7 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
 .calm .art,.calm.panic::after,.calm .meter.edge .icon{animation:none}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
- #blackout[data-stage=broken] .lcd{background:black}
- #blackout[data-stage=broken] .lcd canvas,#blackout[data-stage=off] .dead::after{display:none}
+ #blackout[data-stage=off] .dead::after{display:none}
  #disturbance{opacity:.6}
 }
 
@@ -511,3 +476,18 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
 #puzzle.flicker .puzzlebody{animation:tubo .9s steps(1) both}
 @keyframes tubo{0%,22%,48%{filter:none}10%,30%{filter:brightness(.18)}40%{filter:brightness(.5)}}
 @media (prefers-reduced-motion: reduce){#puzzle.flicker .puzzlebody,#pArt.jolt{animation:none}}
+
+/* ── Pantalla dañada ────────────────────────────────────
+   Columnas y filas muertas, solo blancas y negras, sobre todo el juego. */
+#damage{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60;display:block}
+body.calm #damage{display:none}
+
+/* ── Avisos del juego (pantalla completa, confirmaciones) ── */
+#gate,#ask{max-width:420px;text-align:center}
+#gate::backdrop{background:#000e}
+.gatebody{display:grid;gap:14px;padding:26px 24px}
+.gatebody h2{margin:0}
+.gatebody p{margin:0;color:#c0c4be}
+#gateHint:empty{display:none}
+.askbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mandatory{border-left:2px solid #c2402f;padding-left:10px}

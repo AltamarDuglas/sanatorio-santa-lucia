@@ -64,7 +64,7 @@ Sonidos de `public/assets/sonidos/`: grabaciones de [Freesound](https://freesoun
 - `papel`: «rustling paper» de keweldog ([#181774](https://freesound.org/s/181774/)).
 - `pagina`: «PageRustle» de Tomoyo Ichijouji ([#211246](https://freesound.org/s/211246/)).
 - `cinta`: «Tape Hiss» de D.S.G. ([#241415](https://freesound.org/s/241415/)).
-- `respiracion`: «Frightened Breathing» de nickrave ([#112557](https://freesound.org/s/112557/)).
+- `respiracion`: «Frightened Breathing» de nickrave ([#112557](https://freesound.org/s/112557/)). Ya no se usa: la respiración se sintetiza (`breathe`), adulta y lenta.
 - `exterior`: «AMB_Ext_Rain_Courtyard_Close_002» de conleec ([#149237](https://freesound.org/s/149237/)).
 - `cajon`: «Wooden drawer in old kitchen cabinet open» de Davor ([#383157](https://freesound.org/s/383157/)).
 - `fluorescente`: «Faulty Fluorescent Light Starter & Hum» de EverydaySounds ([#125064](https://freesound.org/s/125064/)).
@@ -79,3 +79,6 @@ Sonidos de `public/assets/sonidos/`: grabaciones de [Freesound](https://freesoun
 - `whoosh`: «Swipe Whoosh» de qubodup ([#60007](https://freesound.org/s/60007/)).
 - `ines`: «Little Girl is Scared» de mvVoiceActing ([#219771](https://freesound.org/s/219771/)), con filtro de teléfono.
 - `ines2`: «Come out and play with me creepy» de AlucardsBride ([#179661](https://freesound.org/s/179661/)), con el mismo tratamiento.
+  Ya no se usan. Las voces de las llamadas (`murmur` en `interfono.js`) son trozos de `nota.wav` al revés y desordenados, con otro tono, pasados por el parlante de un celular con eco: se oye que alguien habla, no qué dice.
+
+Sonido 3D: cada efecto tiene lugar (lado, distancia, altura, delante o detrás) y se ubica con HRTF; algunos se mueven (el carrito, los pasos). La lluvia no es un bucle: tres capas tocan trozos distintos de la grabación con fundidos, con intensidad variable, ráfagas, goterones y gotas en el vidrio.

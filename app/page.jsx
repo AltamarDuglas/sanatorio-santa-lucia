@@ -52,7 +52,8 @@ function Guide() {
         <div className="briefing">
           <span className="kicker">Noches 1 y 2 · celador nocturno</span>
           <p>De 23:00 a 06:00 estás solo en el Santa Lucía. Desliza cada carta, elige un botón o pulsa dos veces la misma flecha. Toca los aparatos que suenan.</p>
-          <p>Algunas escenas piden resolver algo: recuerda números, golpes y de dónde vienen los ruidos. Con audífonos se juega mejor. Si un indicador llega a 0 o a 100, otro celador repite la noche.</p>
+          <p>Algunas escenas piden resolver algo: recuerda números, golpes y de dónde vienen los ruidos. Si un indicador llega a 0 o a 100, otro celador repite la noche.</p>
+          <p className="mandatory">Se juega obligatoriamente en pantalla completa y con audífonos: el sonido es 3D y te dice si algo está detrás, arriba o abajo. Si sales de pantalla completa, el turno se detiene.</p>
           <details>
             <summary>Cómo leer los cuatro indicadores</summary>
             <ul>
@@ -69,7 +70,7 @@ function Guide() {
             <label className="check"><input type="checkbox" id="guideSound" defaultChecked /> Sonido</label>
             <button type="button" id="testSound"><Icon d="M3 16v-4a9 9 0 0 1 18 0v4 M3 14h4v7H5a2 2 0 0 1-2-2z M21 14h-4v7h2a2 2 0 0 0 2-2z" /> Probar audio</button>
           </div>
-          <p id="testState" role="status">Usa audífonos a un volumen cómodo para ubicar los pasos.</p>
+          <p id="testState" role="status">Usa audífonos a un volumen cómodo para ubicar los pasos alrededor tuyo.</p>
           <label className="scale" htmlFor="guideVolume">Volumen del juego <output id="volValue" /></label>
           <input id="guideVolume" type="range" min="0" max="100" step="5" defaultValue="65" />
           <div className="lightCheck">
@@ -209,7 +210,6 @@ export default function Juego() {
       </dialog>
       <dialog id="blackout" aria-label="Se apaga el celular">
         <button type="button" id="backToDesk" aria-label="Volver al escritorio">
-          <span className="lcd" aria-hidden="true"><canvas width="780" height="540" /></span>
           <span className="dead" aria-hidden="true"></span>
           <span className="returnHint">Volver al escritorio</span>
         </button>
@@ -248,7 +248,28 @@ export default function Juego() {
           <p id="puzzleStatus" role="status"></p>
         </div>
       </dialog>
+      {/* Avisos propios del juego: los del navegador sacan de pantalla completa. */}
+      <dialog id="gate" aria-labelledby="gateTitle">
+        <div className="gatebody">
+          <span className="kicker">Turno detenido</span>
+          <h2 id="gateTitle">Pantalla completa</h2>
+          <p>Este juego se juega obligatoriamente en pantalla completa. Mientras no vuelvas, el turno queda en pausa.</p>
+          <button type="button" className="big" id="gateGo">Volver a pantalla completa</button>
+          <p id="gateHint" role="status"></p>
+        </div>
+      </dialog>
+      <dialog id="ask" aria-labelledby="askTitle">
+        <div className="gatebody">
+          <h2 id="askTitle">¿Reemplazar la campaña?</h2>
+          <p>Se pierde el turno en curso. Los finales descubiertos se conservan.</p>
+          <div className="askbtns">
+            <button type="button" className="big ghost" id="askNo">Cancelar</button>
+            <button type="button" className="big" id="askYes">Reemplazar</button>
+          </div>
+        </div>
+      </dialog>
       <div className="flash" id="flash" aria-hidden="true"></div>
+      <canvas id="damage" aria-hidden="true" />
       <LegacyScripts src={SCRIPTS} />
     </>
   );

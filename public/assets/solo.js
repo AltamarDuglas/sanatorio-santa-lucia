@@ -137,10 +137,10 @@ function setBrightness(value){
  store.brightness=brightness;
 }
 let testTimer=0,testSource=null;
-function cancelTest(){
+function cancelTest(keep){
  clearTimeout(testTimer);
  if(testSource){testSource.stop();testSource=null;}
- $("testState").textContent=defaultTest;
+ if(keep!==true)$("testState").textContent=defaultTest;
 }
 $("testSound").onclick=async()=>{
  cancelTest();
@@ -148,20 +148,23 @@ $("testSound").onclick=async()=>{
  await setSound(true);
  if(!sound||!guide.open)return;
  const stepsLoaded=Interfono.has("pasos");
- const ear=(pan,label)=>{
+ // Unos pasos dan la vuelta alrededor tuyo: izquierda, detrás, derecha y otra vez delante.
+ const walk=[[-1,"A tu izquierda… detrás de ti…",{dist:2,to:1,behind:true,travel:2.4}],[1,"…a tu derecha… delante.",{dist:2,to:-1,travel:2.4}]];
+ const step=i=>{
+  const [pan,label,pos]=walk[i];
   $("testState").textContent=label;
-  testSource=stepsLoaded&&Interfono.play("pasos",.5,pan,{dur:.86,wet:false});
+  testSource=stepsLoaded&&Interfono.play("pasos",.55,pan,{dur:2.4,wet:false,...pos});
   if(!testSource)blip(540,320,.085,.42,"sine",0,pan);
  };
- ear(-1,"Canal izquierdo");
- testTimer=setTimeout(()=>{ear(1,"Canal derecho");testTimer=setTimeout(cancelTest,1250);},1100);
+ step(0);
+ testTimer=setTimeout(()=>{step(1);testTimer=setTimeout(()=>{cancelTest(true);$("testState").textContent="Si oíste la vuelta completa, el sonido 3D funciona.";},2500);},2500);
 };
 $("guideSound").onchange=e=>{cancelTest();setSound(e.target.checked);};
 $("guideVolume").oninput=e=>setVolume(+e.target.value);
 $("brightness").oninput=e=>{setBrightness(+e.target.value);save();};
 $("incidentsOn").onchange=e=>{
  store.incidents=e.target.checked;
- document.body.classList.toggle("calm",!enabled());save();
+ document.body.classList.toggle("calm",!enabled());save();updateDamage();
 };
 
 function syncFullscreen(){
@@ -179,7 +182,44 @@ async function fullscreen(){
  }
 }
 $("fullscreen").onclick=$("guideFull").onclick=fullscreen;
-document.addEventListener("fullscreenchange",syncFullscreen);
+// Pantalla completa obligatoria. Donde el navegador no la ofrece (iPhone), se deja jugar igual.
+const canFull=()=>!!document.fullscreenEnabled&&!!document.documentElement.requestFullscreen;
+// F11 también cuenta: la ventana ocupa toda la pantalla aunque la página no lo pidiera.
+const browserFull=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;
+const needFull=()=>canFull()&&!document.fullscreenElement&&!browserFull();
+const playing=()=>!!s&&(!$("sGame").hidden||!$("sPanel").hidden);
+async function enterFull(){
+ if(!needFull())return true;
+ try{await document.documentElement.requestFullscreen();return true;}catch{return false;}
+}
+function fullGate(){
+ if(!playing()||!needFull()||$("gate").open)return;
+ pauseScene();
+ $("gateHint").textContent="";
+ $("gate").showModal();
+}
+$("gate").addEventListener("cancel",e=>e.preventDefault());
+$("gateGo").onclick=async()=>{
+ if(await enterFull()){$("gate").close();}
+ else $("gateHint").textContent="El navegador no lo permitió. Prueba otra vez o usa F11.";
+};
+$("gate").addEventListener("close",resumeScene);
+document.addEventListener("fullscreenchange",()=>{
+ syncFullscreen();
+ if(document.fullscreenElement&&$("gate").open)$("gate").close();
+ // Se espera un momento: al cerrar un diálogo con Esc el navegador puede salir antes.
+ else setTimeout(fullGate,60);
+});
+addEventListener("resize",()=>{
+ if(!needFull()&&$("gate").open)$("gate").close();
+ else setTimeout(fullGate,120);
+});
+// Confirmación dentro del juego: un confirm() del navegador saca de pantalla completa.
+function ask(onYes){
+ $("askYes").onclick=()=>{$("ask").close();onYes();};
+ $("askNo").onclick=()=>$("ask").close();
+ $("ask").showModal();
+}
 
 let launch="";
 function openGuide(mode=""){
@@ -187,7 +227,7 @@ function openGuide(mode=""){
  pauseScene();
  resetChoice();
  launch=mode;
- $("guideStart").textContent=mode==="new"?"Iniciar campaña":mode==="resume"?"Continuar el turno":"Entendido";
+ $("guideStart").textContent=mode==="new"?"Pantalla completa e iniciar":mode==="resume"?"Pantalla completa y continuar":"Entendido";
  $("guideTitle").textContent=s&&!mode?"Ajustes del turno":"Antes de fichar";
  $("backToTitle").hidden=!s||!!mode;
  syncFullscreen();
@@ -205,14 +245,20 @@ $("backToTitle").onclick=()=>{
 };
 guide.addEventListener("close",()=>{cancelTest();resumeScene();});
 $("guideStart").onclick=()=>{
- if(launch==="new"&&store.run&&!confirm("¿Reemplazar la campaña en curso? Se conservan los finales descubiertos."))return;
+ if(launch==="new"&&store.run)return ask(startLaunch);
+ startLaunch();
+};
+async function startLaunch(){
+ if(!launch){guide.close();return;}
+ // Se pide en el mismo clic: el navegador solo acepta pantalla completa tras un gesto del jugador.
+ const full=await enterFull();
  guide.close();
- if(!launch)return;
  store.guideVersion=2;
  const run=launch==="new"?T.newRun():store.run;
  launch="";
  enterRun(run);
-};
+ if(!full)fullGate();
+}
 function ambience(){
  if(!ctx)return;
  if(sound&&!drone){
@@ -248,9 +294,14 @@ function clearSceneSound(){
 }
 function playList(list){
  for(const [name,delay,pan,vol,opts] of list)sceneTimers.push(setTimeout(()=>{
-  const src=Interfono.play(name,vol,pan,opts);
+  const src=name==="voz"?Interfono.murmur({...opts,pan,vol})
+   :name==="frascos"?Interfono.glass(vol,pan,opts)
+   :name==="tela"?Interfono.patter(opts?.dur,vol,pan,opts)
+   :name==="aliento"?Interfono.breathe({...opts,pan,vol})
+   :name==="gota"?Interfono.drop(vol,pan,opts)
+   :Interfono.play(name,vol,pan,opts);
   if(src)sceneSources.push(src);
-  else Interfono.foley(name,pan);
+  else if(!["voz","frascos","tela","aliento","gota"].includes(name))Interfono.foley(name,pan);
  },delay));
 }
 const devices={
@@ -283,11 +334,13 @@ function syncAlert(){
  if(!key)return;
  alertKey=key;alertBus=ctx.createGain();alertBus.connect(gameOutput);
  function signal(){
+  // Si ya no estás en la carta que llama (saliste al título, a un panel o a un diálogo), se calla.
+  if(!sound||!s||document.hidden||inDialog()||$("sGame").hidden||!T.waitingDevice(s)){stopAlert();return;}
   const t=ctx.currentTime;
   const rec=src=>{if(src)alertSources.push(src);return src;};
   alertSources=alertSources.slice(-8);
   if(device==="radio"){
-   if(rec(Interfono.play("estatica",.38,-.3,{dur:1.7})))rec(Interfono.play("squelch",.55,-.3,{at:1.7}));
+   if(rec(Interfono.play("estatica",.18,-.35,{dur:1.7,dist:1.1})))rec(Interfono.play("squelch",.28,-.35,{at:1.7,dist:1.1}));
    else{Interfono.foley("relay",-.24);deviceTone("triangle",1070,770,t+.05,.15,.055);}
   }else if(device==="celular"){
    if(!rec(Interfono.play("vibrar",.6,.15,{wet:false})))for(const delay of [0,.33])deviceTone("sawtooth",104,88,t+delay,.22,.046);
@@ -367,108 +420,137 @@ function incoming(v,device){
  syncAlert();
 }
 // Sonidos propios de cada escena: [grabación, retraso en ms, paneo, volumen, opciones].
-// Cada sonido sale de lo que pasa en la carta: el golpe de la reja suena a fierro, el del vidrio a nudillo.
+// Cada sonido sale de lo que pasa en la carta y del lugar donde pasa: la reja está afuera y lejos,
+// la radio a tu izquierda sobre el escritorio, el teléfono rojo pegado a la oreja derecha.
+// Opciones 3D: dist (metros), up (+ techo / − sótano), behind (a tu espalda), to/toDist (se mueve).
+// "voz": alguien habla y no se entiende. voice: ortega, hombre, mujer, nina, susurro. line: celular, radio, vieja, aire.
 const KNOCK_GATE=[0,320,640,2000];
-const gate=(pan,vol=.7)=>KNOCK_GATE.map((ms,i)=>["golpe",300+ms,pan,i<3?vol:vol+.12,{dur:i<3?.35:.9,rate:i<3?1:.88}]);
+const gate=(pan,vol=.7)=>KNOCK_GATE.map((ms,i)=>["golpe",300+ms,pan,i<3?vol:vol+.12,{dur:i<3?.35:.9,rate:i<3?1:.88,dist:9,muro:true}]);
+const RADIO={pan:-.35,dist:1.1};
+const OREJA={pan:.45,dist:.9,up:-.3};
+const ortega=(dur,at=250)=>[["squelch",0,RADIO.pan,.2,RADIO],["estatica",80,RADIO.pan,.05,{dur:dur/1000+.6,...RADIO}],["voz",at,RADIO.pan,.26,{voice:"ortega",line:"radio",dur:dur/1000,...RADIO}],["squelch",at+dur+120,RADIO.pan,.18,RADIO]];
 const SCENE_SFX={
- relevo:[["squelch",0,-.3,.6],["estatica",120,-.3,.22,{dur:2.4}]],
- n1_0:[["squelch",0,-.3,.6],["estatica",120,-.3,.22,{dur:3}]],
- n1_patrol:[["estatica",0,-.2,.28,{dur:1.2}],["fluorescente",400,.3,.12,{dur:4}]],
- n1_gato:[["exterior",0,0,.3,{dur:5}],["maullido",900,.45,.7]],
- n1_clip:[["reja",0,.55,.55,{dur:3.2}],["golpe",1500,.55,.28,{dur:.3,rate:1.1}]],
- n1_4:[["exterior",0,.4,.3,{dur:6}],...gate(.55)],
- n1_reja:[["exterior",0,0,.55,{dur:8}],["pasos",0,0,.45,{dur:3}],["reja",1700,.25,.4,{dur:2}]],
- n1_desague:[["exterior",0,.2,.4,{dur:7}],["desague",250,.3,.75]],
- n1_zapato:[["goteo",0,.1,.6,{dur:5}]],
- n1_wait:[["pagina",300,0,.5],["papel",1300,0,.4,{dur:1.5}]],
- n1_celular:[["golpe",380,-.25,.38,{dur:.18,rate:1.4}],["golpe",700,-.1,.38,{dur:.18,rate:1.4}],["golpe",1020,.15,.38,{dur:.18,rate:1.4}],["golpe",1830,.25,.47,{dur:.65,rate:.8}]],
- // Inés se oye bajito por el auricular, con agua corriendo detrás.
- n1_ines:[["cinta",200,.1,.15,{dur:7}],["goteo",300,.1,.18,{dur:6}],["ines",1100,.15,.35,{wet:false}]],
- n1_quiet:[["goteo",0,.35,.22,{dur:5}]],
- n1_registro:[["pagina",0,0,.6],["escribir",1100,0,.8]],
- n1_11:[["exterior",0,0,.3,{dur:6}]],
- n2_0:[["squelch",0,-.3,.6],["estatica",120,-.3,.22,{dur:3}]],
- n2_4:[["fluorescente",0,0,.22,{dur:7}],["pasos",200,-.2,.32,{dur:3,rate:.9}]],
- n2_sabana:[["goteo",0,.2,.4,{dur:5}]],
- n2_11:[["escribir",500,.2,.35]],
- n2_cama:[["ruedas",0,-.7,.45],["ruedas",1900,-.1,.75]],
- n2_tubos:[["fluorescente",0,0,.5,{dur:5}],["chispas",2600,.2,.25,{dur:.6}]],
- n2_vera:[["cajon",0,.3,.5,{rate:1.15}],["papel",700,0,.5,{dur:1.5}]],
- n2_gotera:[["goteo",0,0,.55,{dur:6}]],
- n2_carrito:[["ruedas",0,.45,.45,{rate:1.1}]],
- n2_relevo_monja:[["papel",0,0,.45,{dur:1.5}]],
- n4_relevos:[["portazo",0,.3,.25,{rate:1.3}],["papel",900,0,.3,{dur:1}]],
- g_cafe:[["cafetera",0,.4,.7]],
- g_camara:[["estatica",0,0,.25,{dur:1}]],
- g_ronda:[["fluorescente",0,.2,.45,{dur:5}],["pasos",400,-.2,.4,{dur:4}]],
- g_portazos:[["portazo",0,-.7,.45],["portazo",900,-.35,.6],["portazo",1700,0,.8]],
- g_silla:[["arrastre",0,.3,.8]],
- g_ascensor:[["ascensor",0,.2,.6]],
- g_farola:[["chispas",0,-.4,.5,{dur:1.5}],["exterior",300,-.3,.3,{dur:6}]],
- g_cuadro:[["fluorescente",0,.2,.5,{dur:3}],["chispas",600,.2,.45,{dur:1.6}]],
- g_gato_bufa:[["bufido",0,.2,.85]],
- g_gato_monitor:[["estatica",0,0,.2,{dur:.8}],["ronroneo",300,0,.5,{dur:7}]],
- g_espejo:[["goteo",0,0,.5,{dur:4}]],
- g_voz:[["respiracion",0,-.6,.45,{dur:3}]],
- g_canica:[["golpe",0,-.3,.35,{rate:1.8,dur:.2}],["golpe",380,-.1,.3,{rate:1.9,dur:.2}],["golpe",700,.1,.25,{rate:2,dur:.2}]],
- g_sueno:[["respiracion",0,0,.3,{dur:4,rate:.85}]],
- g_fichar:[["golpe",300,.3,.4,{dur:.15,rate:2.2}]],
- g_walkie:[["squelch",0,.2,.5],["estatica",100,.2,.25,{dur:3}]],
- g_nada:[["fluorescente",0,.2,.12,{dur:5}]],
- n3_rata:[["arrastre",0,.4,.5,{rate:1.4}]],
- n4_organo:[["organo",0,0,.5,{dur:8}]]
+ relevo:ortega(4200),
+ n1_0:ortega(5600),
+ n2_0:ortega(5200),
+ g_sueldo:ortega(3800),
+ n3_0:ortega(4500),n4_0:ortega(4500),n5_0:ortega(4500),n3_visita:ortega(3800),n4_mentira:ortega(3800),n5_ortega:ortega(4200),
+ // Dos operadores en una frecuencia vieja.
+ g_walkie:[["squelch",0,.25,.5,{dist:.8}],["estatica",80,.25,.14,{dur:5.6,dist:.8}],
+  ["voz",300,.25,0.22,{voice:"hombre",line:"vieja",dur:1.3,dist:.8}],["voz",1900,.25,0.22,{voice:"ortega",line:"vieja",dur:1}],
+  ["voz",3200,.25,0.22,{voice:"hombre",line:"vieja",dur:1.1,dist:.8}],["voz",4700,.25,0.21,{voice:"ortega",line:"vieja",dur:.6,dist:.8}]],
+ // Mamá por la línea interna, con agua corriendo en su cocina.
+ g_madre:[["descolgar",0,OREJA.pan,.5,OREJA],["desague",200,OREJA.pan,.05,{dur:6,...OREJA}],["voz",500,OREJA.pan,0.22,{voice:"mujer",line:"celular",dur:4.5,...OREJA}]],
+ n1_patrol:[["estatica",0,-.1,.2,{dur:1.2,dist:1.2}],["fluorescente",400,.2,.1,{dur:4,dist:2.5,up:1.6}]],
+ n1_gato:[["exterior",0,0,.22,{dur:5,dist:4,muro:true}],["maullido",900,.55,.55,{dist:3,up:-.6,muro:true}]],
+ n1_clip:[["reja",0,.6,.5,{dur:3.2,dist:10,muro:true}],["golpe",1500,.6,.3,{dur:.3,rate:1.1,dist:10,muro:true}]],
+ n1_4:[["exterior",0,.4,.3,{dur:6,dist:6,muro:true}],...gate(.6)],
+ n1_reja:[["exterior",0,0,.55,{dur:8,dist:2}],["pasos",0,0,.45,{dur:3,dist:.8,up:-1}],["reja",1700,.25,.4,{dur:2,dist:2.5}]],
+ n1_desague:[["exterior",0,.2,.25,{dur:7,dist:4,muro:true}],["desague",250,.3,.3,{dist:4,up:-.8,muro:true}]],
+ n1_zapato:[["goteo",0,.1,.3,{dur:5,dist:1.5,up:-.8}]],
+ n1_wait:[["pagina",300,0,.5,{dist:.6,up:-.4}],["papel",1300,0,.4,{dur:1.5,dist:.6,up:-.4}]],
+ n1_celular:[["golpe",380,-.6,.38,{dur:.18,rate:1.4,dist:1.6}],["golpe",700,-.6,.38,{dur:.18,rate:1.4,dist:1.6}],["golpe",1020,-.6,.38,{dur:.18,rate:1.4,dist:1.6}],["golpe",1830,-.6,.47,{dur:.65,rate:.8,dist:1.6}]],
+ // Inés: una voz chiquita al otro lado, con agua corriendo. No se le entiende nada.
+ n1_ines:[["cinta",200,OREJA.pan,.12,{dur:7,...OREJA}],["goteo",300,OREJA.pan,.14,{dur:6,...OREJA}],["voz",1100,OREJA.pan,0.24,{voice:"nina",line:"celular",dur:4.2,...OREJA}]],
+ n1_quiet:[["goteo",0,.35,.2,{dur:5,dist:3,up:1}]],
+ n1_registro:[["pagina",0,0,.6,{dist:.6,up:-.4}],["escribir",1100,0,.8]],
+ n1_11:[["exterior",0,0,.3,{dur:6,dist:4,muro:true}]],
+ n2_4:[["fluorescente",0,0,.2,{dur:7,dist:3,up:2}],["pasos",200,.3,.3,{dur:3,rate:.9,dist:7,behind:true,to:-.4,toDist:9}]],
+ n2_sabana:[["goteo",0,.1,.3,{dur:5,dist:1,up:-.6}]],
+ n2_11:[["escribir",500,.1,.3,{rate:1.3,dist:2}]],
+ n2_cama:[["ruedas",0,-.8,.5,{dist:8,to:-.3,toDist:2,travel:3.6}]],
+ n2_tubos:[["fluorescente",0,0,.5,{dur:5,dist:2,up:2}],["chispas",2600,.2,.25,{dur:.6,dist:2,up:2}]],
+ n2_vera:[["cajon",0,.3,.5,{rate:1.15,dist:1.2}],["papel",700,.3,.5,{dur:1.5,dist:1}]],
+ n2_gotera:[["goteo",0,0,.5,{dur:6,dist:.9,up:1.6}]],
+ // El carrito cruza el pasillo de izquierda a derecha, detrás de la puerta. Nadie lo empuja.
+ n2_carrito:[["ruedas",0,-.95,.45,{rate:1.05,dist:5,to:.95,travel:3.4}],["frascos",100,-.95,.05,{dist:5,to:.95,travel:3.2}]],
+ n2_relevo_monja:[["papel",0,0,.45,{dur:1.5,dist:.6}]],
+ n4_relevos:[["portazo",0,.3,.25,{rate:1.3,dist:6}],["papel",900,0,.3,{dur:1,dist:.6}]],
+ g_cafe:[["cafetera",0,.4,.6,{dist:1.5}]],
+ g_camara:[["estatica",0,0,.22,{dur:1,dist:.8}],["arrastre",1400,.15,.12,{dur:.6,rate:.8,dist:1.3,behind:true}]],
+ g_ronda:[["fluorescente",0,.2,.4,{dur:5,dist:2.5,up:2}],["pasos",400,.2,.35,{dur:4,dist:9,behind:true,toDist:4}]],
+ g_portazos:[["portazo",0,-.7,.45,{dist:14}],["portazo",900,-.35,.6,{dist:8}],["portazo",1700,0,.8,{dist:3}]],
+ g_silla:[["arrastre",0,.3,.8,{dist:3,behind:true}]],
+ g_ascensor:[["ascensor",0,.2,.6,{dist:4,up:-2}]],
+ // El farol muere y, en medio del patio, la lluvia suena sobre tela.
+ g_farola:[["chispas",0,-.5,.45,{dur:1.5,dist:8,up:2,muro:true}],["exterior",300,0,.25,{dur:6,dist:5,muro:true}],["tela",1600,.2,.08,{dur:6,dist:7}]],
+ g_cuadro:[["fluorescente",0,.2,.5,{dur:3,dist:3,up:1.5}],["chispas",600,.2,.45,{dur:1.6,dist:3,up:1.5}]],
+ g_gato_bufa:[["bufido",0,.4,.85,{dist:1.5,up:-.6}]],
+ g_gato_monitor:[["estatica",0,0,.18,{dur:.8,dist:.8}],["ronroneo",300,0,.4,{dur:7,dist:.8}]],
+ g_espejo:[["goteo",0,.4,.3,{dur:4,dist:3}]],
+ // Tu propia voz desde abajo de la escalera.
+ g_voz:[["voz",400,.55,0.22,{voice:"hombre",line:"aire",dur:2.4,dist:7,up:-3}],["aliento",3400,.55,.14,{count:2,pace:.8,dist:6,up:-3}]],
+ g_canica:[["golpe",0,-.3,.35,{rate:1.8,dur:.2,dist:4,up:1}],["golpe",380,-.1,.3,{rate:1.9,dur:.2,dist:3,up:1}],["golpe",700,.1,.25,{rate:2,dur:.2,dist:2,up:1}]],
+ g_sueno:[["aliento",0,.3,.12,{count:3,pace:.7,dist:1.6,behind:true,to:-.3,travel:9}]],
+ g_fichar:[["golpe",300,.3,.4,{dur:.15,rate:2.2,dist:1}]],
+ g_nada:[["fluorescente",0,.2,.1,{dur:5,dist:3,up:2}]],
+ n3_rata:[["arrastre",0,.4,.5,{rate:1.4,dist:2,up:-.8}]],
+ n4_organo:[["organo",0,0,.5,{dur:8,dist:10,up:-3}]]
 };
 // Sonido del resultado de cada decisión (carta.lado). Lista vacía: solo queda la lluvia de fondo.
 const OUTCOME_SFX={
- "n1_0.L":[["squelch",0,-.3,.5]],
- "n1_patrol.L":[["estatica",0,-.2,.15,{dur:.6}]],"n1_patrol.R":[["exterior",0,0,.3,{dur:4}]],
- "n1_gato.L":[["maullido",300,.4,.45,{rate:1.08}]],"n1_gato.R":[["ronroneo",0,.3,.5,{dur:5}]],
- "n1_clip.L":[["reja",0,.5,.4,{dur:2}]],"n1_clip.R":[["estatica",0,-.3,.26,{dur:2.5}]],
- "n1_4.R":[["exterior",0,0,.35,{dur:4}],["papel",500,.5,.3,{dur:1}]],
- "n1_reja.L":[["exterior",0,0,.45,{dur:6}],["papel",400,0,.5,{dur:2}]],
- "n1_reja.R":[["exterior",0,0,.45,{dur:3}],["reja",0,.2,.5,{dur:1.5}],["portazo",1900,0,.3,{rate:1.2}]],
- "n1_desague.L":[["exterior",0,.2,.35,{dur:6}],["desague",0,.2,.85]],"n1_desague.R":[["exterior",0,.2,.35,{dur:6}],["desague",0,.2,.85]],
- "n1_zapato.L":[["cajon",0,.1,.9]],
- "n1_zapato.R":[["portazo",300,0,.2],["goteo",900,.2,.3,{dur:4}]],
- "n1_wait.L":[["pagina",0,0,.5],["squelch",1100,-.5,.35]],"n1_wait.R":[["papel",0,0,.5,{dur:1.5}]],
- "n1_celular.L":[["goteo",0,.15,.42,{dur:1.2}],["golpe",910,-.68,.6]],
- "n1_celular.R":[["vibrar",500,0,.5,{dur:.18,wet:false}],["vibrar",800,0,.5,{dur:.18,wet:false}],["vibrar",1100,0,.5,{dur:.18,wet:false}],["vibrar",1700,0,.55,{dur:.75,wet:false}]],
+ "relevo.L":ortega(2400,150),"relevo.R":ortega(2200,150),
+ "n1_0.L":ortega(2800,150),"n1_0.R":[["escribir",0,0,.8]],
+ "n2_0.L":ortega(2600,150),"n2_0.R":ortega(1500,150),
+ "g_sueldo.L":[["papel",0,0,.4,{dur:1,dist:.6}]],"g_sueldo.R":ortega(3000,150),
+ "g_walkie.L":[["estatica",0,.25,.1,{dur:2.4,dist:.8}],["voz",1300,.25,0.18,{voice:"nina",line:"vieja",dur:.55,dist:.8}]],
+ "g_walkie.R":[["squelch",0,.25,.4,{dist:.8}],["voz",250,.25,0.2,{voice:"hombre",line:"vieja",dur:3,dist:.8}]],
+ "g_madre.L":[["voz",0,OREJA.pan,0.21,{voice:"mujer",line:"celular",dur:1.2,...OREJA}],["ascensor",1100,OREJA.pan,.08,{dur:2.5,rate:.7,...OREJA}],
+  ...[0,90,170,300].map(ms=>["golpe",2600+ms,OREJA.pan,.12,{dur:.08,rate:2.6,...OREJA}])],
+ "g_madre.R":[["voz",0,OREJA.pan,0.21,{voice:"mujer",line:"celular",dur:2.8,...OREJA}]],
+ "n1_patrol.L":[["estatica",0,-.1,.15,{dur:.6,dist:1.2}]],"n1_patrol.R":[["exterior",0,0,.3,{dur:4,dist:4,muro:true}]],
+ "n1_gato.L":[["maullido",300,.4,.45,{rate:1.08,dist:1.2,up:-.6}]],"n1_gato.R":[["ronroneo",0,.3,.45,{dur:5,dist:.7,up:-.5}]],
+ "n1_clip.L":[["reja",0,.6,.4,{dur:2,dist:10,muro:true}]],
+ "n1_clip.R":[["estatica",0,RADIO.pan,.2,{dur:2.8,...RADIO}],["voz",300,RADIO.pan,0.21,{voice:"hombre",line:"vieja",dur:2.2,...RADIO}]],
+ "n1_4.R":[["exterior",0,0,.35,{dur:4,dist:5}],["papel",500,.5,.3,{dur:1,dist:8}]],
+ "n1_reja.L":[["exterior",0,0,.45,{dur:6,dist:2}],["papel",400,0,.5,{dur:2,dist:.6}]],
+ "n1_reja.R":[["exterior",0,0,.45,{dur:3,dist:2}],["reja",0,.2,.5,{dur:1.5,dist:2.5}],["portazo",1900,0,.3,{rate:1.2,dist:5,behind:true}]],
+ "n1_desague.L":[["exterior",0,.2,.3,{dur:6,dist:2.5}],["desague",300,.1,.35,{dist:2,up:-1,toDist:6,travel:4}]],"n1_desague.R":[["exterior",0,.2,.3,{dur:6,dist:2.5}],["desague",300,.1,.35,{dist:2,up:-1,toDist:6,travel:4}]],
+ "n1_zapato.L":[["cajon",0,.1,.9,{dist:.7,up:-.5}]],
+ "n1_zapato.R":[["portazo",300,0,.2,{dist:3}],["goteo",900,.2,.2,{dur:4,dist:3,up:-.8,muro:true}]],
+ "n1_wait.L":[["pagina",0,0,.5,{dist:.6,up:-.4}],["squelch",1100,RADIO.pan,.35,RADIO]],"n1_wait.R":[["papel",0,0,.5,{dur:1.5,dist:.6}]],
+ "n1_celular.L":[["goteo",0,.15,.3,{dur:1.2,dist:3}],["golpe",910,-.68,.6,{dist:1.6}]],
+ "n1_celular.R":[["vibrar",500,0,.5,{dur:.18,wet:false,dist:.6,up:-.4}],["vibrar",800,0,.5,{dur:.18,wet:false,dist:.6,up:-.4}],["vibrar",1100,0,.5,{dur:.18,wet:false,dist:.6,up:-.4}],["vibrar",1700,0,.55,{dur:.75,wet:false,dist:.6,up:-.4}]],
  "n1_8.L":[],
- "n1_ines.L":[["cinta",0,0,.15,{dur:5}],["ines2",250,.15,.3,{wet:false}]],"n1_ines.R":[["colgar",0,.3,.8]],
- "n1_quiet.L":[],"n1_quiet.R":[["pasos",0,0,.35,{dur:2.5}]],
+ "n1_ines.L":[["cinta",0,OREJA.pan,.12,{dur:5,...OREJA}],["voz",250,OREJA.pan,0.22,{voice:"nina",line:"celular",dur:3.4,...OREJA}]],"n1_ines.R":[["colgar",0,OREJA.pan,.8,OREJA]],
+ "n1_quiet.L":[],"n1_quiet.R":[["pasos",0,0,.35,{dur:2.5,dist:5,toDist:8}]],
  "n1_registro.L":[["escribir",0,0,.8]],"n1_registro.R":[["escribir",0,0,.8]],
- "n1_11.L":[["exterior",0,0,.45,{dur:6}]],"n1_11.R":[["escribir",0,0,.8]],
- "n2_0.L":[["squelch",0,-.3,.5]],"n2_0.R":[["squelch",0,-.3,.5]],
+ "n1_11.L":[["exterior",0,0,.45,{dur:6,dist:3}]],"n1_11.R":[["escribir",0,0,.8]],
  "n2_4.R":[["escribir",0,0,.7]],
- "n2_sabana.L":[["goteo",0,.1,.35,{dur:3}]],"n2_sabana.R":[["pasos",900,.5,.22,{dur:2,rate:1.25}]],
- "n2_11.L":[["papel",0,0,.3,{dur:1}],["golpe",500,-.2,.15,{dur:.1,rate:2.3}],["golpe",800,-.45,.12,{dur:.1,rate:2.3}],["golpe",1050,-.7,.1,{dur:.1,rate:2.3}]],
+ "n2_sabana.L":[["whoosh",0,0,.25,{rate:.55,dist:.8,up:-.5}],["goteo",500,.1,.3,{dur:3,dist:1,up:-.6}]],
+ "n2_sabana.R":[["pasos",900,.6,.22,{dur:2,rate:1.25,dist:3,to:.9,toDist:7}]],
+ "n2_11.L":[["papel",0,0,.3,{dur:1,dist:1}],["golpe",500,-.2,.15,{dur:.1,rate:2.3,dist:2,up:-.8}],["golpe",800,-.45,.12,{dur:.1,rate:2.3,dist:3,up:-.8}],["golpe",1050,-.7,.1,{dur:.1,rate:2.3,dist:4,up:-.8}]],
  "n2_11.R":[["escribir",0,0,.7]],
- "n2_cama.L":[["ruedas",0,0,.4,{dur:.8}]],"n2_cama.R":[["ruedas",0,.5,.6],["ascensor",1600,.6,.5]],
- "n2_tubos.L":[["fluorescente",0,0,.3,{dur:3}],["respiracion",1800,0,.35,{dur:2.5}]],"n2_tubos.R":[["fluorescente",0,0,.5,{dur:4}]],
- "n2_vera.L":[["papel",0,0,.5]],"n2_vera.R":[["squelch",0,-.3,.5],["estatica",200,-.3,.25,{dur:2}]],
- "n2_radio.L":[["squelch",0,-.3,.4]],"n2_radio.R":[],
- "n2_gotera.L":[["goteo",0,.3,.4,{dur:3}]],"n2_gotera.R":[["pasos",0,0,.35,{dur:2}]],
- "n2_carrito.L":[],"n2_carrito.R":[["ruedas",900,-.6,.45]],
- "n2_relevo_monja.L":[["papel",0,0,.4,{dur:1}]],"n2_relevo_monja.R":[["papel",0,0,.4,{dur:1}]]
+ "n2_cama.L":[["ruedas",0,-.3,.4,{dur:.8,dist:2}]],"n2_cama.R":[["ruedas",0,.5,.6,{dist:2,to:.8,toDist:7}],["ascensor",1600,.8,.5,{dist:8,up:-2}]],
+ "n2_tubos.L":[["fluorescente",0,0,.3,{dur:3,dist:2,up:2}],["aliento",1800,0,.2,{count:2,dist:1.4,up:-1.2}]],"n2_tubos.R":[["fluorescente",0,0,.5,{dur:4,dist:2,up:2}]],
+ "n2_vera.L":[["papel",0,0,.5,{dist:.6}]],"n2_vera.R":[["squelch",0,RADIO.pan,.5,RADIO],["voz",200,RADIO.pan,.3,{voice:"susurro",line:"radio",dur:.9,...RADIO}]],
+ "n2_radio.L":[["squelch",0,RADIO.pan,.4,RADIO]],"n2_radio.R":[],
+ "n2_gotera.L":[["goteo",0,.3,.4,{dur:3,dist:1,up:1.6}]],"n2_gotera.R":[["pasos",0,0,.35,{dur:2,dist:1.5,up:1.5,toUp:3}]],
+ "n2_carrito.L":[],"n2_carrito.R":[["golpe",0,.4,.35,{dur:.25,rate:1.5,dist:.8,up:-.6}],["ruedas",900,-.4,.4,{dist:6,to:-.9,toDist:14,travel:3}]],
+ "n2_relevo_monja.L":[["papel",0,0,.4,{dur:1,dist:.6}]],"n2_relevo_monja.R":[["papel",0,0,.4,{dur:1,dist:.6}]],
+ "g_camara.L":[["arrastre",0,.1,.25,{dur:.8,rate:.7,dist:1,behind:true}]],
+ "g_camara.R":[["crt",0,0,1]],
+ "g_farola.R":[["tela",0,0,.05,{dur:5,dist:7}]]
 };
-// El segundo golpe de un resultado: llega cuando la escena ya parecía cerrada.
+// El segundo golpe de un resultado: llega cuando la escena ya parecía cerrada, y de un lugar preciso.
 // strong: además del sonido, la imagen da un sacudón.
 const LATE_SFX={
- vidrio:{strong:true,list:[0,230,460].map(ms=>["golpe",ms,0,.75,{dur:.12,rate:1.8,wet:false}])},
- timbre:{list:[["telefono",0,.35,.8,{dur:.35}]]},
- hebilla:{list:[["golpe",0,.15,.45,{dur:.15,rate:2.1,wet:false}]]},
- reja:{strong:true,list:[["golpe",0,0,.95,{dur:1,rate:.85}]]},
- colchon:{strong:true,list:[["arrastre",0,-.45,.65,{dur:.9,rate:.7}]]},
- paso:{strong:true,list:[["pasos",0,0,.75,{dur:.45,rate:.95,wet:false}]]},
- susurro:{strong:true,list:[["respiracion",0,-.95,.9,{dur:1.6,rate:1.15,wet:false}]]},
- radio:{strong:true,list:[["squelch",0,-.6,.7],["estatica",120,-.6,.3,{dur:1.5}]]},
- gota:{strong:true,list:[["goteo",0,0,.9,{dur:.6,wet:false}]]},
- pagina:{list:[["pagina",0,0,.7]]},
- tiza:{list:[["escribir",0,.1,.6]]},
- manija:{strong:true,list:[["reja",0,.5,.45,{dur:.7,rate:1.4}]]},
- aliento:{strong:true,list:[["respiracion",0,.2,.7,{dur:2,wet:false}]]},
- goteo:{strong:true,list:[["goteo",0,0,.7,{dur:3}]]},
- estatica:{strong:true,list:[["estatica",0,0,.45,{dur:.8}]]}
+ vidrio:{strong:true,list:[0,230,460].map(ms=>["golpe",ms,-.4,.75,{dur:.12,rate:1.8,wet:false,dist:1.4,up:.3}])},
+ timbre:{list:[["telefono",0,.4,.8,{dur:.35,dist:1.5}]]},
+ hebilla:{list:[["golpe",0,.15,.45,{dur:.15,rate:2.1,wet:false,dist:.7,up:-.5}]]},
+ reja:{strong:true,list:[["golpe",0,.5,.95,{dur:1,rate:.85,dist:8,muro:true}]]},
+ colchon:{strong:true,list:[["arrastre",0,-.5,.65,{dur:.9,rate:.7,dist:1.4,behind:true,up:-.4}]]},
+ paso:{strong:true,list:[["pasos",0,.15,.75,{dur:.45,rate:.95,wet:false,dist:1,behind:true}]]},
+ // Un susurro detrás de la oreja izquierda. No se entiende qué dice.
+ susurro:{strong:true,list:[["voz",0,-.85,.3,{voice:"susurro",line:"aire",dur:1.3,dist:.3,behind:true,wet:false}],["aliento",1300,-.85,.14,{count:1,wet:false,dist:.35,behind:true}]]},
+ radio:{strong:true,list:[["squelch",0,RADIO.pan,.7,RADIO],["voz",150,RADIO.pan,0.24,{voice:"hombre",line:"radio",dur:1.4,...RADIO}]]},
+ gota:{strong:true,list:[["gota",0,.15,.5,{kind:"piel",dist:.3,behind:true,up:.2}]]},
+ pagina:{list:[["pagina",0,0,.7,{dist:.6,up:-.4}]]},
+ tiza:{list:[["escribir",0,.1,.6,{rate:1.3,dist:3}]]},
+ manija:{strong:true,list:[["reja",0,.5,.45,{dur:.7,rate:1.4,dist:2.5,behind:true}]]},
+ aliento:{strong:true,list:[["aliento",0,.4,.22,{count:1,wet:false,dist:.3,behind:true}]]},
+ goteo:{strong:true,list:[["goteo",0,0,.7,{dur:3,dist:1,up:1.5}]]},
+ estatica:{strong:true,list:[["estatica",0,RADIO.pan,.45,{dur:.8,...RADIO}]]}
 };
 // Una canción de cuna de caja de música, como si saliera de la radio.
 function lullaby(vol=.05,pan=0){
@@ -479,14 +561,16 @@ function lullaby(vol=.05,pan=0){
  for(const [hz,len] of notes){blip(hz,hz*.998,vol,len*.32+.3,"sine",t,pan);blip(hz*2,hz*1.996,vol*.25,len*.2+.2,"triangle",t,pan);t+=len*.3;}
 }
 function outcomeSound(o){
+ // La pastilla: el mundo se apaga como bajo el agua y vuelve despacio.
+ if(o.key==="n2_carrito.L"){Interfono.muffle(true,2.5);clearTimeout(outcomeSound.calm);outcomeSound.calm=setTimeout(()=>Interfono.muffle(false,6),16000);return;}
  if(o.key.startsWith("n2_8.")){
-  if(o.art.endsWith("-ok"))playList([["goteo",0,.2,.3,{dur:3}]]);
+  if(o.art.endsWith("-ok"))playList([["goteo",0,.2,.25,{dur:3,dist:5,up:-2}]]);
   return;
  }
  if(o.key==="n2_radio.L"){playList(OUTCOME_SFX[o.key]);sceneTimers.push(setTimeout(()=>lullaby(.018,.7),900));return;}
  if(o.key==="n2_radio.R"){lullaby(.05,-.2);return;}
  if(o.key==="n1_quiet.L"&&s.flags.espera){
-  playList([["golpe",60,0,.51,{dur:.7,rate:.78}],["goteo",1200,.32,.38,{dur:2}]]);
+  playList([["golpe",60,0,.51,{dur:.7,rate:.78}],["goteo",1200,.32,.3,{dur:2,dist:3,up:.8}]]);
   return;
  }
  const list=OUTCOME_SFX[o.key];
@@ -498,7 +582,7 @@ function soundScene(v){
  if(!sound)return;
  const list=SCENE_SFX[v.id];
  if(v.id==="n1_celular"&&!enabled()){
-  playList([["nota",0,0,.82,{wet:false}]]);
+  playList([["voz",0,OREJA.pan,.2,{voice:"mujer",line:"celular",dur:3.2,...OREJA}]]);
   return;
  }
  if(v.id==="n1_quiet"){
@@ -509,11 +593,12 @@ function soundScene(v){
  if(v.id==="n2_8"){
   // Escucha: los pasos salen solo de un lado.
   Interfono.hush(true,1.2);
+  // Se acercan por ese lado, un poco por detrás, y se detienen cerca.
   const pan=v.lado==="R"?.92:-.92;
-  playList([["pasos",700,pan,.55,{dur:2.2,rate:.92}],["goteo",3200,pan,.22,{dur:1}],["pasos",4300,pan,.45,{dur:2.4,rate:.9}]]);
+  playList([["pasos",700,pan,.55,{dur:2.2,rate:.92,dist:8,behind:true,toDist:5}],["goteo",3200,pan,.2,{dur:1,dist:5}],["pasos",4300,pan,.5,{dur:2.4,rate:.9,dist:5,toDist:2.2,to:pan*.8}]]);
   return;
  }
- if(v.id==="n2_radio"){playList([["estatica",0,-.3,.2,{dur:1.6}]]);sceneTimers.push(setTimeout(()=>lullaby(.04,-.3),1400));return;}
+ if(v.id==="n2_radio"){playList([["estatica",0,RADIO.pan,.18,{dur:4.4,...RADIO}],["voz",300,RADIO.pan,0.22,{voice:"mujer",line:"radio",dur:3.4,...RADIO}]]);sceneTimers.push(setTimeout(()=>lullaby(.04,-.3),4100));return;}
  if(list&&Interfono.has(list[0][0])){
   playList(list);
   return;
@@ -571,6 +656,8 @@ function render(prev){
  Interfono.hush(false);
  if(!s){titleScreen();return;}
  s.incidents??=Incidentes.plan(s.night,s.phoneSlot);
+ updateDamage();
+ Interfono.storm(.8+(s.night-1)*.12+(s.m?.nervios||0)/250);
  store.run=s;save();
  if(s.outcome){
   const o=s.outcome;
@@ -608,8 +695,6 @@ function render(prev){
  if(v.id==="n2_8"&&(!sound||volume===0))$("text").append(" Sin sonido te guías por la linterna: la baldosa brilla mojada a la "+(v.lado==="R"?"derecha":"izquierda")+".");
  $("who").textContent=v.who;
  const inscriptions={
-  n2_sabana:"INÉS RUIZ · SECTOR B · CAMA 04",
-  n2_11:"CELADOR DE NOCHE: "+s.guard.name+" · ALTA: NUNCA",
   n3_4:s.guard.name,
   n4_4:"TRASLADOS · 14-XI-1986",
   n5_11:"31 · "+s.guard.name
@@ -706,7 +791,7 @@ function panelEnd(){
  if(sound)toll();
  if(e.final){
   const hint=s.ending==="verdad"?"Lo has conseguido. Puedes volver a jugar para encontrar los demás finales."
-   :"Hay un final mejor. Inés tiene que fiarse de ti, alguien tiene que bajar a por ella, y en el libro hay que escribir la verdad.";
+   :"Hay un final mejor. Inés tiene que fiarse de ti, alguien tiene que bajar por ella, y en el libro hay que escribir la verdad.";
   store.run=null;save();
   panel({art:e.art,kicker:"Final · "+s.guard.name+", celador nº "+s.guard.n,title:e.title,text:e.text,note:count+". "+hint,press:true,
    buttons:[["Nueva campaña",()=>openGuide("new")],["Ver expediente",openFile,"ghost"]]});
@@ -717,7 +802,8 @@ function panelEnd(){
  }
 }
 function titleScreen(){
- stopAlert();
+ // Fuera del juego no suena nada de la partida: ni aparatos, ni escenas, ni sustos pendientes.
+ pauseScene();events.stop();Interfono.silence();
  show("sTitle");
  const r=store.run;
  $("continue").hidden=!r;
@@ -738,9 +824,11 @@ function enterRun(run){
  });
 }
 $("play").onclick=()=>openGuide("new");
-$("continue").onclick=()=>{
+$("continue").onclick=async()=>{
  if(store.guideVersion!==2)return openGuide("resume");
+ const full=await enterFull();
  enterRun(store.run);
+ if(!full)fullGate();
 };
 
 // La clave se reconoce por el orden de los golpes, sin exigir precisión motriz.
@@ -782,7 +870,7 @@ knock.addEventListener("close",()=>{clearTimeout(knockTimer);resumeScene();});
 const PUZZLES={
  cama:{title:"Teléfono rojo",tone:true,max:2,answers:["4","04"],
   prompt:"«Márqueme mi cama, para saber que es usted». Marca el número en el teclado del teléfono.",
-  ok:"Del otro lado, la niña suelta el aire.",
+  ok:"Del otro lado, alguien suelta el aire.",
   wrong:"«Esa no es». Solo se oye agua. «Le doy otra».",
   fail:"«Usted no es de aquí». Cuelga."},
  plano:{title:"Plano del pabellón",sheet:true,max:3,answers:["4","04"],
@@ -822,7 +910,7 @@ function openPuzzle(id){
   puzzleTimers.push(setInterval(flicker,4600));
   puzzleTimers.push(setTimeout(()=>{if(sound)Interfono.play("ruedas",.35,-.8,{dur:2.5,rate:.9});},9000));
  }
- if(!p.sheet&&sound)puzzleTimers.push(setInterval(()=>Interfono.play("goteo",.15,.2,{dur:1.5}),3800));
+ if(!p.sheet&&sound)puzzleTimers.push(setInterval(()=>Interfono.play("goteo",.12,.3,{dur:1.5,dist:4,behind:true}),3800));
 }
 function closePuzzle(){
  for(const t of puzzleTimers){clearInterval(t);clearTimeout(t);}
@@ -849,7 +937,7 @@ function checkPuzzle(){
  if(right){
   st.locked=true;
   $("puzzleStatus").textContent=st.p.ok;
-  if(sound)Interfono.play("goteo",.3,.1,{dur:1.2});
+  if(sound)Interfono.play("goteo",.25,.1,{dur:1.2,dist:3});
   puzzleTimers.push(setTimeout(()=>{closePuzzle();decide("L",true);},1100));
   return;
  }
@@ -862,7 +950,9 @@ function checkPuzzle(){
  }
  $("puzzleStatus").textContent=st.p.wrong;
  st.typed="";$("puzzleDisplay").textContent="—";
- if(sound)Interfono.play(st.p.tone?"respiracion":"arrastre",.45,st.p.tone?.3:-.6,{dur:1.2,rate:st.p.tone?1:.7});
+ // Cama equivocada: alguien respira al otro lado de la línea. En el plano, una cama se arrastra.
+ if(sound&&st.p.tone)Interfono.breathe({count:1,vol:.5,pan:.45,dist:.9,up:-.3,line:"celular"});
+ else if(sound)Interfono.play("arrastre",.45,-.6,{dur:1.2,rate:.7,dist:4,behind:true});
  if(!reduced&&enabled()){document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");}
 }
 for(const b of $("keypad").querySelectorAll("button"))b.onclick=()=>pressKey(b.dataset.key);
@@ -982,6 +1072,72 @@ function scare(art,cue){
  if(cue==="knock"||cue==="relay"){document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");}
 }
 
+// ── Pantalla dañada ─────────────────────────────────────
+// No debe parecer parte del juego: es tu monitor el que falla. Una columna de un solo píxel físico,
+// de un color pálido, que aparece sin aviso y no se va. Muy pocas: la primera cerca del final de la
+// noche 1 y apenas un puñado al terminar la noche 2. Nada de destellos; una sola titila muy de vez en cuando.
+const damage=$("damage"),dctx=damage.getContext("2d");
+const DAMAGE_COLORS=["#d7e7d6","#90d3a8","#cc5592","#7974be","#c7b1ba"];
+// Ronda (contando desde la primera de la noche 1) en que aparece cada línea.
+const DAMAGE_AT=[9,15,19,22,24];
+let damageLines=[],damageSeed=null,damageShown=0,damageHidden=-1;
+function seeded(seed){
+ return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+}
+function planDamage(seed){
+ const r=seeded(seed);
+ return DAMAGE_AT.map((at,i)=>({
+  at,
+  // Casi siempre columnas enteras, como un LCD real; una sola fila, ya tarde.
+  vertical:i!==3,
+  pos:.08+r()*.84,
+  color:DAMAGE_COLORS[Math.floor(r()*DAMAGE_COLORS.length)],
+  alpha:i===0?.45:.55+r()*.3,
+  // La última se corta a media pantalla.
+  from:i===4?r()*.3:0,to:i===4?.55+r()*.4:1,
+  flicker:i===2
+ }));
+}
+function damageLevel(run){
+ const reached=(run.night-1)*12+run.slot;
+ run.damage=Math.max(run.damage||0,reached);
+ return run.damage;
+}
+function drawDamage(){
+ const dpr=devicePixelRatio||1,W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);
+ if(damage.width!==W||damage.height!==H){damage.width=W;damage.height=H;}
+ dctx.clearRect(0,0,W,H);
+ damageLines.forEach((l,i)=>{
+  if(l.at>damageShown||i===damageHidden)return;
+  dctx.globalAlpha=l.alpha;dctx.fillStyle=l.color;
+  // Siempre un píxel físico, se vea la pantalla al tamaño que se vea.
+  if(l.vertical)dctx.fillRect(Math.round(l.pos*W),Math.round(l.from*H),1,Math.round((l.to-l.from)*H));
+  else dctx.fillRect(Math.round(l.from*W),Math.round(l.pos*H),Math.round((l.to-l.from)*W),1);
+ });
+ dctx.globalAlpha=1;
+}
+function updateDamage(){
+ // También en el título: si fuera del juego, no se iría al salir de la partida.
+ const run=s||store.run;
+ if(!run||!enabled()){damageShown=0;drawDamage();return;}
+ run.seed??=Math.floor(Math.random()*2**31);
+ if(run.seed!==damageSeed){damageSeed=run.seed;damageLines=planDamage(run.seed);}
+ damageShown=damageLevel(run);
+ drawDamage();
+}
+// Muy de vez en cuando, la columna que titila se apaga un instante.
+(function flick(){
+ setTimeout(()=>{
+  const i=damageLines.findIndex(l=>l.flicker&&l.at<=damageShown);
+  if(!reduced&&enabled()&&!document.hidden&&i>=0){
+   damageHidden=i;drawDamage();
+   setTimeout(()=>{damageHidden=-1;drawDamage();},40+Math.random()*60);
+  }
+  flick();
+ },25000+Math.random()*40000);
+})();
+addEventListener("resize",drawDamage);
+
 // ── Expediente ──────────────────────────────────────────
 function lockedHint(id,e){
  const m=id.match(/^(luz|nervios|puertas|empresa)(0|100)$/);
@@ -1006,7 +1162,7 @@ function openFile(){
   body.push(nights);
   const clues=h("ul","evidence");
   const add=text=>clues.append(h("li",null,text));
-  if(run.flags.celular_apagado)add("La señal de la niña en la buseta: tres golpes cortos y uno largo.");
+  if(run.flags.celular_apagado)add("Lo que alguien tocaba en el vidrio de la buseta: tres golpes cortos y uno largo.");
   if(run.flags.clave)add("Alguien respondió desde el escritorio con el número 04.");
   if(run.flags.espera)add("Después del último golpe apareció «ESPERE» en el lado de adentro de la ventana.");
   if(run.flags.etiqueta_reja)add("El papel de la reja dice «CAMA 04». Por detrás: 14-XI · TRASLADO.");
@@ -1060,6 +1216,7 @@ $("incidentsOn").checked=enabled();
 document.body.classList.toggle("calm",!enabled());
 soundLabel();syncFullscreen();
 titleScreen();
+updateDamage();
 // Las decisiones ya tomadas conservan su registro. Las siguientes usan la nueva edición.
 let appliedVersion="";
 function applyEdition(message){

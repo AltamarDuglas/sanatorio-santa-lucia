@@ -31,39 +31,6 @@ const Incidentes = (() => {
   return direction === "sube" ? down.reverse() : down;
  }
 
- // Una sola textura por avería. El recorte animado descubre las columnas dañadas.
- function paintFault(canvas) {
-  const c = canvas?.getContext("2d");
-  if (!c) return;
-  const {width:w, height:h} = canvas;
-  const colors = ["#d7e7d6", "#90d3a8", "#cc5592", "#7974be", "#c7b1ba"];
-  c.fillStyle = "#060908";
-  c.fillRect(0, 0, w, h);
-  for (let x = 0; x < w;) {
-   const band = 5 + Math.ceil(Math.random() * 78);
-   const top = Math.random() < .5 ? 0 : Math.floor(Math.random()*h*.55);
-   const brightness = .18 + Math.random() * .82;
-   for (let j = x; j < x+band; j += 1+Math.floor(Math.random()*4)) {
-    c.fillStyle = colors[Math.floor(Math.random()*colors.length)];
-    c.globalAlpha = brightness * (.15 + Math.random()*.85);
-    c.fillRect(j, top, Math.random() < .84 ? 1 : 3, h);
-   }
-   x += band;
-  }
-  c.globalAlpha = 1;
-  for (let i = 0; i < 42; i++) {
-   const y = Math.floor(h * (.57 + (Math.random()-.5)*Math.random()*.21));
-   c.fillStyle = i % 4 === 0 ? "#deffffaa" : "#040c1288";
-   c.fillRect(0,y,w,1);
-  }
-  for (const [x,y,r] of [[.16,.82,.32],[.29,.53,.11],[.21,.38,.06],[.74,.18,.21],[.78,.33,.14]]) {
-   const ink = c.createRadialGradient(w*x,h*y,0,w*x,h*y,h*r);
-   ink.addColorStop(0,"#000");ink.addColorStop(.8,"#020203");
-   ink.addColorStop(.95,"#110827da");ink.addColorStop(1,"#3b325600");
-   c.fillStyle=ink;c.fillRect(0,0,w,h);
-  }
- }
-
  // Cada efecto tiene el mismo tiempo de vida que la carta que lo inició.
  function create({reduced, blocked, save, audio, imageUrl}) {
   const surface = document.getElementById("disturbance");
@@ -126,7 +93,7 @@ const Incidentes = (() => {
      reveal(type, nextRoom[night-1], "CAM 04", 950);
      break;
     case "vaho":
-     cue("respiracion", .52, pan, {dur: 2.1, rate: .9}, "breath");
+     if (audio.active()) { const b = Interfono.breathe({count: 1, vol: .3, pan, dist: .5, behind: true, wet: false}); if (b) sources.push(b); }
      reveal(type, null, "04", 2370);
      break;
     case "pasos":
@@ -139,7 +106,12 @@ const Incidentes = (() => {
     case "linea":
      cue("descolgar", .6, -pan, {}, "phone");
      reveal(type, pictures[type], "EXT. 04", 1560);
-     after(450, () => cue("ines", .28, pan, {dur: 1, wet: false}, "breath"));
+     // Alguien al otro lado de la extensión: se oye que habla, no qué dice.
+     after(450, () => {
+      if (!audio.active()) return;
+      const voice = Interfono.murmur({voice: "nina", line: "celular", dur: 1.1, vol: .26, pan, dist: .5, wet: false});
+      if (voice) sources.push(voice);
+     });
      break;
     case "portazo":
      cue("portazo", .69, pan, {}, "knock");
@@ -163,39 +135,27 @@ const Incidentes = (() => {
    });
   }
 
-  // El primer fallo nace en la pantalla fotografiada. El diálogo cubre después el juego.
+  // Mamá habla y el celular se apaga. No se rompe aquí: el daño queda en la pantalla del juego
+  // (ver «Pantalla dañada» en solo.js), en líneas blancas y negras que crecen con las rondas.
   function breakPhone(target, finish) {
    stop();
    const blackout = document.getElementById("blackout");
    const back = document.getElementById("backToDesk");
-   const align = () => {
-    const rect = target.getBoundingClientRect();
-    for (const key of ["left","top","width","height"]) {
-     blackout.style.setProperty("--" + key, rect[key] + "px");
-    }
-   };
-   paintFault(blackout.querySelector("canvas"));
-   blackout.dataset.stage = "scratch";
+   blackout.dataset.stage = "listen";
    blackout.onclose = () => {
-    window.removeEventListener("resize", align);
     stop();
     blackout.onclose = null;
     finish();
    };
    back.onclick = () => blackout.close();
    blackout.showModal();
-   align();
-   window.addEventListener("resize", align);
    changing = true;
-   cue("nota", .82, 0, {wet: false}, "tape");
-   after(1280, () => {
-    blackout.dataset.stage = "fracture";
-    cue("chispas", .26, .25, {dur: .4}, "relay");
-   });
-   after(2520, () => {
-    blackout.dataset.stage = "broken";
-    cue("estatica", .28, 0, {dur: .66, wet: false}, "relay");
-   });
+   // Mamá habla, pero por el parlante roto no se le entiende: se adivina que es ella, no lo que dice.
+   if (audio.active()) {
+    const voice = Interfono.murmur({voice: "mujer", line: "celular", dur: 3.1, vol: .2, pan: .3, dist: .7, up: -.3});
+    if (voice) sources.push(voice);
+   }
+   after(2520, () => cue("estatica", .22, 0, {dur: .5, wet: false}, "relay"));
    after(3170, () => {
     blackout.dataset.stage = "off";
     audio.mix(0, .018);

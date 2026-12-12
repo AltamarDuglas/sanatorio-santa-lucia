@@ -46,7 +46,7 @@ jobs = {
  "escena-n2-gotera.webp":("gotera.webp",(0.5,0.6)),
  "escena-n2-vera.webp":("nota-vera.webp",(0.5,0.4)),
  # pizarra.webp salió de escena-n2-11.webp con la tiza borrada a mano (rectángulo de pizarra con polvo de borrador).
- "escena-n2-4.webp":("cama-04-gato.webp",(0.5,0.6)),
+
 }
 only = sys.argv[2:]
 for src,(dst,c) in jobs.items():
