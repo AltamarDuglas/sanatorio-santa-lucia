@@ -843,7 +843,9 @@ function panel({art,kicker,title,text,note="",buttons,press=false}){
  $("pressPanel").hidden=!press;
  $("pressPanel").querySelector("details").open=false;
  $("pArt").style.backgroundImage=artUrl(art);
- $("glassWriting").hidden=!(s.outcome?.key==="n1_quiet.L"&&s.flags.espera);
+ // «ESPERE» en el vidrio empañado: ocupa toda la pantalla y casi no se lee.
+ if(s.outcome?.key==="n1_quiet.L"&&s.flags.espera)Vaho.show({text:"ESPERE",dur:9000,who:"vidrio"});
+ else Vaho.clear("vidrio");
  $("pKicker").textContent=kicker;$("pTitle").textContent=title;$("pText").textContent=text;
  $("pNote").textContent=note;$("pNote").hidden=!note;
  $("pBtns").classList.remove("waiting");$("pArt").classList.remove("jolt");

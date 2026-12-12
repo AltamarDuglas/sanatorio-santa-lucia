@@ -330,22 +330,6 @@ dialog::backdrop{background:#000c}
 .panel.enter{animation:fade .48s ease-out}
 .panelart{position:relative;aspect-ratio:4/3;background:#0c0f0d center/cover no-repeat}
 .panelart::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 82%,#131612)}
-#glassWriting{
- position:absolute;inset:0;display:grid;place-items:center;
- background:radial-gradient(ellipse 54% 38%,#d0dfd6cb,#c5d5ce8c 48%,transparent);
- backdrop-filter:blur(2px);color:#13201cca;animation:fade .95s ease-out
-}
-#glassWriting svg{width:66%;transform:rotate(-4deg);filter:drop-shadow(0 2px 1px #f1fff975)}
-@media(prefers-reduced-motion:no-preference){
- body:not(.calm) #glassWriting path{stroke-dasharray:1;animation:write-glass .36s ease-in-out both}
- body:not(.calm) #glassWriting path:nth-child(1){animation-delay:.46s}
- body:not(.calm) #glassWriting path:nth-child(2){animation-delay:.79s}
- body:not(.calm) #glassWriting path:nth-child(3){animation-delay:1.12s}
- body:not(.calm) #glassWriting path:nth-child(4){animation-delay:1.45s}
- body:not(.calm) #glassWriting path:nth-child(5){animation-delay:1.78s}
- body:not(.calm) #glassWriting path:nth-child(6){animation-delay:2.11s}
- @keyframes write-glass{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-}
 .panelcopy{padding:15px 20px 22px;display:grid;gap:14px}
 .panel .kicker,.kicker{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#f87366}
 .panel h2{font:normal clamp(30px,7vw,42px)/1.08 var(--serif);letter-spacing:-.025em;text-wrap:balance}
@@ -521,10 +505,17 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
  mix-blend-mode:screen;opacity:.54
 }
 #disturbance[data-type=corte]{animation:cut-feed .95s ease-out both}
-#disturbance[data-type=vaho]{
- display:grid;place-items:center;background:radial-gradient(ellipse at 50% 44%,#cfe5d49e 8%,#b9d1d16b 30%,transparent 66%);
- font:italic 90px var(--serif);color:#0e180fb3;text-shadow:0 2px #f6ffed40;letter-spacing:-.06em;
- backdrop-filter:blur(3px);animation:vapor 2.37s ease-out both
+/* Vaho: aliento sobre la pantalla entera. La máscara (vaho.js) decide dónde empaña y dónde
+   quedó el vidrio limpio por el dedo. Muy translúcido: velo frío, desenfoque leve, un brillo. */
+#vaho{
+ --ev:170%;--cx:50%;--cy:55%;
+ position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at 30% 20%,#f4fbf91c,transparent 60%),#d3dfdc26;
+ -webkit-backdrop-filter:blur(3px) saturate(.8) brightness(1.12);backdrop-filter:blur(3px) saturate(.8) brightness(1.12);
+ -webkit-mask-image:var(--mask),radial-gradient(ellipse at var(--cx) var(--cy),#000 calc(var(--ev) - 30%),transparent var(--ev));
+ mask-image:var(--mask),radial-gradient(ellipse at var(--cx) var(--cy),#000 calc(var(--ev) - 30%),transparent var(--ev));
+ -webkit-mask-size:100% 100%;mask-size:100% 100%;
+ -webkit-mask-composite:source-in;mask-composite:intersect
 }
 #disturbance[data-type=pasos],#disturbance[data-type=portazo]{animation:slam .92s ease-out both}
 #disturbance[data-type=linea]{animation:extension 1.56s ease both}
@@ -533,7 +524,6 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
  13%,79%{clip-path:inset(0);transform:scale(1.07)}
  90%,100%{clip-path:inset(69% 0 30%);transform:translateY(-35%);opacity:0}
 }
-@keyframes vapor{0%,100%{opacity:0}37%,65%{opacity:1}}
 @keyframes slam{0%{transform:translateX(-7px);opacity:.3}14%{transform:translateX(3px)}30%,68%{opacity:1}100%{opacity:0}}
 @keyframes extension{0%,100%{opacity:0}20%,80%{opacity:1}}
 
@@ -544,18 +534,16 @@ input[type=range]{display:block;width:100%;height:26px;margin:0;cursor:pointer;t
 }
 #blackout::backdrop{background:none;backdrop-filter:none}
 #backToDesk{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;outline:none;overflow:hidden;touch-action:manipulation}
-.dead,.returnHint{display:none}
+.dead{display:none}
 #blackout:is([data-stage=off],[data-stage=return]) .dead{display:block;position:absolute;inset:0;background:#000}
 #blackout[data-stage=off] .dead::after{
  content:"";position:absolute;top:50%;left:0;width:100%;height:2px;background:#e1fafa;box-shadow:0 0 7px #fff;
  animation:last-line .22s ease-out both
 }
 @keyframes last-line{to{transform:scaleX(0);opacity:0}}
-#blackout[data-stage=return] .returnHint{
- position:absolute;bottom:calc(13% + var(--sab));left:50%;transform:translateX(-50%);display:block;padding:14px 20px;
- border:1px solid #525650;font:14px var(--mono);white-space:nowrap;color:#c0c4be;animation:fade .9s ease-out
-}
-#backToDesk:focus-visible .returnHint{outline:2px solid #d3cba9;outline-offset:3px}
+/* Se despierta: dos parpadeos de luz de fondo y el escritorio aparece debajo, ya con las líneas muertas. */
+#blackout[data-stage=wake] .dead{display:block;position:absolute;inset:0;background:#000;animation:wake 1.25s ease-out forwards}
+@keyframes wake{0%{opacity:1;background:#000}10%{opacity:1;background:#1b2020}16%{background:#000}30%{opacity:1;background:#0b0e0e}38%{opacity:.88}48%{opacity:.97}100%{opacity:0}}
 .calm .art,.calm.panic::after,.calm .meter.edge{animation:none}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}

@@ -19,6 +19,7 @@ const SCRIPTS = [
   "/assets/historia-datos.js",
   "/assets/historia.js",
   "/assets/turno.js",
+  "/assets/vaho.js",
   "/assets/incidentes.js",
   "/assets/solo.js",
 ];
@@ -182,18 +183,7 @@ export default function Juego() {
         </section>
 
         <section className="screen panel" id="sPanel" hidden>
-          <div className="panelart" id="pArt">
-            <div id="glassWriting" aria-hidden="true" hidden>
-              <svg viewBox="0 0 327 105" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
-                <path pathLength="1" d="M51 15 16 17Q15 56 13 86L49 84 M15 50 43 48" />
-                <path pathLength="1" d="M101 27C95 9 66 12 65 34S106 51 100 72Q91 96 61 77" />
-                <path pathLength="1" d="M116 91 119 20C163 9 167 60 119 55" />
-                <path pathLength="1" d="M205 19 170 22 167 92 202 89 M169 54 195 53" />
-                <path pathLength="1" d="M219 90 223 16C270 7 265 54 223 52L258 88" />
-                <path pathLength="1" d="M308 20 276 21 273 88 312 90 M275 52 303 49" />
-              </svg>
-            </div>
-          </div>
+          <div className="panelart" id="pArt"></div>
           <div className="panelcopy">
             <p className="kicker" id="pKicker"></p>
             <h2 id="pTitle"></h2>
@@ -211,9 +201,8 @@ export default function Juego() {
         <div id="fileBody"></div>
       </dialog>
       <dialog id="blackout" aria-label="Se apaga el celular">
-        <button type="button" id="backToDesk" aria-label="Volver al escritorio">
+        <button type="button" id="backToDesk" aria-label="Tocar la pantalla apagada">
           <span className="dead" aria-hidden="true"></span>
-          <span className="returnHint">Volver al escritorio</span>
         </button>
       </dialog>
       <dialog id="knock" aria-labelledby="knockTitle">

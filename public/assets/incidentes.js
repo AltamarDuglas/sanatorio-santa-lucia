@@ -59,6 +59,7 @@ const Incidentes = (() => {
    sources = [];
    surface.hidden = true;
    surface.removeAttribute("data-type");
+   if (typeof Vaho !== "undefined") Vaho.clear("incidente");
    restore();
   }
   function volume(type) {
@@ -94,7 +95,8 @@ const Incidentes = (() => {
      break;
     case "vaho":
      if (audio.active()) { const b = Interfono.breathe({count: 1, vol: .3, pan, dist: .5, behind: true, wet: false}); if (b) sources.push(b); }
-     reveal(type, null, "04", 2370);
+     // Alguien respira contra la pantalla: se empaña entera y asoma algo escrito que no se lee.
+     if (typeof Vaho !== "undefined") Vaho.show({dur: 4600, who: "incidente"});
      break;
     case "pasos":
      cue("pasos", .5, pan, {dur: 1.35}, "drag");
@@ -147,7 +149,14 @@ const Incidentes = (() => {
     blackout.onclose = null;
     finish();
    };
-   back.onclick = () => blackout.close();
+   // Nada de botones con texto: el celular está muerto. Si lo tocas (como haría cualquiera)
+   // se despierta; si no, vuelve solo al rato. La luz de fondo parpadea y el escritorio reaparece.
+   const wake = () => {
+    if (blackout.dataset.stage === "wake") return;
+    blackout.dataset.stage = "wake";
+    after(reduced ? 150 : 1250, () => blackout.close());
+   };
+   back.onclick = () => { if (blackout.dataset.stage === "return") wake(); };
    blackout.showModal();
    changing = true;
    // Mamá habla, pero por el parlante roto no se le entiende: se adivina que es ella, no lo que dice.
@@ -161,6 +170,7 @@ const Incidentes = (() => {
     audio.mix(0, .018);
    });
    after(reduced ? 3780 : 4510, () => { blackout.dataset.stage = "return"; });
+   after(reduced ? 6500 : 8800, wake);
   }
   function answerRadio() {
    if (audio.active()) volume("sube");
