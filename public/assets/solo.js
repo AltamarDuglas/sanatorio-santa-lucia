@@ -261,7 +261,7 @@ function stopDrone(){if(drone){drone.o1.stop();drone.o2.stop();drone=null;}}
 // ── Lo que se queda sonando ─────────────────────────────
 // Al salir del juego (al título, a otra pestaña, minimizado) la lluvia y el zumbido se apagan,
 // pero el sanatorio no te suelta: cada tanto, sin aviso, suena algo de la partida. Bajito, lejos,
-// sin texto ni imagen que lo explique. Más seguido cuanto más avanzaste. Solo con sustos activados.
+// sin texto ni imagen que lo explique: uno cada 5 a 15 segundos. Solo con sustos activados.
 let echoTimer=0;
 const outside=()=>document.hidden||(!$("sGame").hidden||!$("sPanel").hidden?false:true);
 function echoReady(){
@@ -288,8 +288,8 @@ const ECHOES=[
 ];
 function startEchoes(){
  clearTimeout(echoTimer);
- const progress=Math.min(1,((store.run?.night||2)-1)/2+(store.run?.slot||0)/24);
- const wait=(55000-30000*progress)+Math.random()*45000;
+ // Cada 5 a 15 segundos, al azar.
+ const wait=5000+Math.random()*10000;
  echoTimer=setTimeout(()=>{
   if(echoReady())ECHOES[Math.floor(Math.random()*ECHOES.length)]();
   if(outside())startEchoes();

@@ -2,6 +2,9 @@
 // The intercom is both a sound instrument and a view into the service lift.
 const Interfono = (() => {
  let ctx, master, dull, noise, room, rain, enabled=false;
+ // Ganancia general: +4 dB sobre el nivel antiguo (0,72) para compensar distancias y filtros 3D.
+ // El compresor de salida evita que sature.
+ const LEVEL=.72*1.585;
  const live=new Set();
  // Todo lo que suena queda anotado hasta que termina: silence() lo corta de una vez (al salir del juego).
  function track(h,seconds){if(!h)return h;live.add(h);setTimeout(()=>live.delete(h),(seconds+1)*1000);return h;}
@@ -20,7 +23,7 @@ tape:["cinta",.45,{dur:2.5}],drag:["arrastre",.8],relay:["estatica",.4,{dur:1.3}
  let thunder=0;
  function init(context,output){
   if(ctx)return;
-  ctx=context;master=ctx.createGain();master.gain.value=.72;
+  ctx=context;master=ctx.createGain();master.gain.value=LEVEL;
   const limit=ctx.createDynamicsCompressor();limit.threshold.value=-17;limit.ratio.value=6;
   dull=ctx.createBiquadFilter();dull.type="lowpass";dull.frequency.value=20000;
   master.connect(dull).connect(limit).connect(output || ctx.destination);
@@ -384,7 +387,7 @@ tape:["cinta",.45,{dur:2.5}],drag:["arrastre",.8],relay:["estatica",.4,{dur:1.3}
  }
  function enable(on,context,output){
   if(on)init(context,output);enabled=on;if(!ctx)return;
-  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(on?.72:0,ctx.currentTime,.025);
+  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(on?LEVEL:0,ctx.currentTime,.025);
   if(on&&!rain)startRain();
   else if(!on){stopRain();silence();}
   if(on)rumble();else clearTimeout(thunder);
